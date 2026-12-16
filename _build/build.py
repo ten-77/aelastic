@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Genera le pagine HTML statiche del sito aeLASTIC (python3 _build/build.py)."""
-import os
+import os, re, time
+V = str(int(time.time()))
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
@@ -32,7 +33,7 @@ def page(path, title, desc, body, active, module=None, og='img/hero.webp'):
     mod = ''
     if module:
         mod = f'''<script type="importmap">{{"imports":{{"three":"{RM}assets/vendor/three/three.module.min.js","three/addons/":"{RM}assets/vendor/three/addons/"}}}}</script>
-<script type="module" src="{R}assets/js/{module}"></script>'''
+<script type="module" src="{R}assets/js/{module}?v={V}"></script>'''
     html = f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -56,7 +57,7 @@ def page(path, title, desc, body, active, module=None, og='img/hero.webp'):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Hanken+Grotesk:wght@400;500;600&family=Quicksand:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{R}assets/css/app.css">
+<link rel="stylesheet" href="{R}assets/css/app.css?v={V}">
 </head>
 <body>
 <div class="tr" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="fill" d="M0 0 L0 100 L100 100 L100 0 Z"/><path class="band" d="M-2 100 L102 100" stroke-width="12" vector-effect="non-scaling-stroke"/></svg><div class="word"></div></div>
@@ -92,7 +93,7 @@ def page(path, title, desc, body, active, module=None, og='img/hero.webp'):
 <script src="{R}assets/vendor/gsap.min.js"></script>
 <script src="{R}assets/vendor/ScrollTrigger.min.js"></script>
 <script src="{R}assets/vendor/lenis.min.js"></script>
-<script src="{R}assets/js/app.js"></script>
+<script src="{R}assets/js/app.js?v={V}"></script>
 {mod}
 </body>
 </html>
@@ -121,6 +122,13 @@ REFORMER_SVG = '''<svg class="rf" viewBox="0 0 1000 420" role="img" aria-label="
     <rect class="pad" x="690" y="244" width="40" height="18" rx="7"/>
   </g>
 </svg>'''
+
+# versione dei moduli (evita la cache dopo un aggiornamento)
+for m in ('home.js', 'product.js'):
+    f = os.path.join(OUT, 'assets/js', m)
+    js = open(f).read()
+    js = re.sub(r"from './paddy3d\.js(\?v=\d+)?'", f"from './paddy3d.js?v={V}'", js)
+    open(f, 'w').write(js)
 
 # ---------------- HOME ----------------
 home = f'''
