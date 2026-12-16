@@ -242,7 +242,7 @@ export function mountPaddy(canvas, opts = {}) {
     if (!visible || !state.active) { clock.getDelta(); return; }
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
     mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
-    if (!reduce) spinAcc += dt * state.spin;
+    spinAcc += dt * state.spin * (reduce ? .5 : 1);
     if (drag === null) { dragRot += dragVel; dragVel *= .94; }
 
     // elastici: respiro + trazione

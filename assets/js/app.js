@@ -55,7 +55,7 @@
   });
 
   /* ---------- cursore PADDY con elastico ---------- */
-  if (fine && !reduce) {
+  if (fine) {
     const cur = document.createElement('div');
     cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true');
     cur.innerHTML = '<svg class="line"><path fill="none" stroke="#c8140f" stroke-linecap="round"/></svg><div class="pad"><div class="bx"><span>paddy<sup>s</sup></span></div><div class="lab">Apri</div></div><div class="tip"></div>';

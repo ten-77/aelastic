@@ -18,7 +18,7 @@ document.addEventListener('ae:ready', () => {
   gsap.from('.pstage .bottom > *', { y: 30, opacity: 0, stagger: .1, duration: 1, delay: .5, ease: 'power3.out' });
 }, { once: true });
 
-if (P && !reduce) {
+if (P) {
   const st = P.state;
   const tl = gsap.timeline({ scrollTrigger: { trigger: '.pstage', start: 'top top', end: 'bottom bottom', scrub: 1 } });
   tl.to(title, { opacity: .12, duration: .5 }, 0)

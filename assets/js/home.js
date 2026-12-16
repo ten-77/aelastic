@@ -62,7 +62,7 @@ if (P) {
 
 /* ---------- tre mondi: scorrimento orizzontale ---------- */
 const track = document.querySelector('.worlds .track');
-if (track && !reduce) {
+if (track) {
   const dist = () => track.scrollWidth - innerWidth;
   const h = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.worlds', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
   document.querySelectorAll('.world img').forEach(img => {
@@ -92,7 +92,7 @@ if (rf) {
     springs.forEach((sp, i) => sp.setAttribute('d', coil(420 + s.x, 292 + i * 14, 12, 10 - s.x / 40)));
   };
   render();
-  if (!reduce) {
+  {
     gsap.timeline({ scrollTrigger: { trigger: '.reformer', start: 'top top', end: 'bottom bottom', scrub: 1 } })
       .to(s, { x: 240, ease: 'power1.inOut', duration: 1, onUpdate: render })
       .to(s, { x: 30, ease: 'elastic.out(1,.35)', duration: 1, onUpdate: render })
