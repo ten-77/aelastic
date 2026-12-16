@@ -60,7 +60,7 @@ def page(path, title, desc, body, active, module=None, og='img/hero.webp'):
 <link rel="stylesheet" href="{R}assets/css/app.css?v={V}">
 </head>
 <body>
-<div class="tr" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="fill" d="M0 0 L0 100 L100 100 L100 0 Z"/><path class="band" d="M-2 100 L102 100" stroke-width="12" vector-effect="non-scaling-stroke"/></svg><div class="word"></div></div>
+<div class="tr" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="fill" d="M0 0 L0 100 L100 100 L100 0 Z"/><path class="band" d=""/><path class="band g" d=""/><path class="band" d=""/></svg><div class="ph"></div><div class="word"></div></div>
 <a class="skip" href="#main">Vai al contenuto</a>
 <header class="hd">
   <div class="wrap">
@@ -141,6 +141,14 @@ home = f'''
     <p>Il metodo di stabilizzazione motoria che usa il corpo per generare spinta: postura, coordinazione e gesto sportivo, through the movement.</p>
     <div class="scrollhint"><i></i>Scorri</div>
     <div class="ctas"><a class="btn red" href="{{R}}aelastic/" data-label="PADDYs">Scopri PADDYs</a><a class="btn line" href="{{R}}contact/" data-label="Contatti">Contattami</a></div>
+  </div>
+</section>
+
+<section class="mask" aria-label="PADDYs indossato">
+  <div class="pin">
+    <div class="win"><img src="{{R}}img/hero.webp" alt="PADDYs indossato in vita, con la cinta rossa e le manopole elastiche" loading="lazy"></div>
+    <div class="say" aria-hidden="true"><span>Through the</span><span>movement</span></div>
+    <div class="cap"><span class="kicker" style="color:#fff">Indossato</span><p>Si porta in vita e lavora con te: due punti di spinta, core attivo, baricentro stabile.</p></div>
   </div>
 </section>
 
@@ -257,6 +265,18 @@ paddy = f'''
   </div>
 </section>
 
+<section class="stack" aria-label="Dove si usa">
+  <div class="wrap">
+    <div class="split" style="margin-bottom:60px;align-items:end"><div><span class="kicker">Dove si usa</span><h2 class="stretch" data-stretch="85">Ovunque ti muovi</h2></div><p class="lead">Dalla camminata in città alla gara, fino allo stretching a riposo.</p></div>
+    <div class="cards">
+      <article class="scard"><img src="{{R}}img/hero.webp" alt="PADDYs indossato in vita" loading="lazy"><div class="tx"><h3>In vita</h3><p>La cinta si regola e il marsupio resta al centro: le manopole elastiche lasciano libere le mani.</p></div></article>
+      <article class="scard"><img src="{{R}}img/walking.webp" alt="Camminata su tapis roulant con PADDYs" loading="lazy"><div class="tx"><h3>Walking</h3><p>Trekking, trail e walking cittadino per una migliore mobilità di tutto il corpo.</p></div></article>
+      <article class="scard"><img src="{{R}}img/training.webp" alt="Esercizio guidato con le manopole elastiche" loading="lazy"><div class="tx"><h3>Training</h3><p>Funzionale nel training con attrezzi, ideale nelle sessioni a corpo libero.</p></div></article>
+      <article class="scard"><img src="{{R}}img/race.webp" alt="Atleta in gara con PADDYs" loading="lazy"><div class="tx"><h3>Gara</h3><p>Pensata per gli atleti sempre alla ricerca di leggerezza e performance.</p></div></article>
+    </div>
+  </div>
+</section>
+
 <section class="sec dark" aria-label="Caratteristiche tecniche">
   <div class="wrap">
     <div class="split" style="margin-bottom:70px;align-items:end"><div><span class="kicker">Caratteristiche tecniche</span><h2 class="stretch" data-stretch="85">Fatta per muoversi</h2></div><p class="lead">Nell'essenza degli elastici trovi il comfort delle prese a manopola, che lasciano libere le mani: il vero punto di forza di questa tecnologia.</p></div>
@@ -297,18 +317,20 @@ progs = [
     ('Programmi preparatori e post riabilitativi', 'Alluce valgo, piede piatto, LCA, protesi di ginocchio e protesi d\'anca.'),
     ('Programma specifico per la gonartrosi', 'Un percorso dedicato al ginocchio.'),
 ]
-prog_html = ''.join(f'<li><h3>{t}</h3><span>{s}</span></li>' for t, s in progs)
+PIMG = ['lizard-2', 'training', 'session', 'walking', 'reformer-2', 'reformer-3']
+prog_html = ''.join(f'<li data-img="{{R}}img/{PIMG[i]}.webp"><h3>{t}</h3><span>{s}</span></li>' for i, (t, s) in enumerate(progs))
 services = f'''
-<section class="phero" aria-label="Servizi">
+<section class="fhero" aria-label="Servizi">
+  <div class="bg"><img src="{{R}}img/reformer-6.webp" alt="Allenamento al Reformer Pilates nello studio aeLASTIC" fetchpriority="high"></div>
   <div class="wrap">
     <span class="kicker">Servizi</span>
-    <h1 class="stretch" data-stretch="100">Valuta, allena</h1>
-    <div class="row"><div></div><p class="lead">Valutazioni strumentali e programmi su misura per postura, salute della donna, recupero post infortunio e performance.</p></div>
+    <h1 class="stretch">Valuta, allena</h1>
+    <div class="row"><p>Valutazioni strumentali e programmi su misura per postura, salute della donna, recupero post infortunio e performance.</p><a class="btn red" href="#programmi">I programmi</a></div>
   </div>
 </section>
 
-<section class="sec" style="padding-top:0" aria-label="Programmi e valutazioni">
-  <div class="wrap"><ul class="prog">{prog_html}</ul></div>
+<section class="sec" id="programmi" aria-label="Programmi e valutazioni">
+  <div class="wrap"><span class="kicker">Programmi e valutazioni</span><ul class="prog" data-hover>{prog_html}</ul></div>
 </section>
 
 <section class="sec dark" aria-label="Pedana Lizard">
@@ -329,16 +351,17 @@ services = f'''
   </div>
 </section>
 
-<section class="sec" aria-label="Reformer Pilates">
-  <div class="wrap">
-    <div class="split" style="align-items:end"><div><span class="kicker">In studio</span><h2 class="stretch" data-stretch="80">Reformer Pilates</h2></div>
-    <div><p class="lead">Il carrello scorrevole e le molle a resistenza variabile permettono tantissimi esercizi per postura, flessibilità, forza ed equilibrio.</p><p style="margin-top:14px">Ideale per potenziare l'allenamento, recuperare dopo un infortunio o semplicemente stare meglio. Si adatta a tutte le esigenze e dà risultati concreti in tempi brevi.</p></div></div>
-    <div class="photos">
-      <figure class="a"><img src="{{R}}img/reformer-1.webp" alt="Esercizio al Reformer" loading="lazy"></figure>
-      <figure class="b"><img src="{{R}}img/reformer-6.webp" alt="Allungamento in piedi sul Reformer" loading="lazy"></figure>
-      <figure class="c"><img src="{{R}}img/reformer-2.webp" alt="Lavoro sulle gambe al Reformer" loading="lazy"></figure>
-      <figure class="d"><img src="{{R}}img/reformer-5.webp" alt="Affondo sul carrello del Reformer" loading="lazy"></figure>
-      <figure class="e"><img src="{{R}}img/reformer-3.webp" alt="Esercizio in posizione supina" loading="lazy"></figure>
+<section class="hgal" aria-label="Reformer Pilates">
+  <div class="pin">
+    <div class="wrap head"><div><span class="kicker">In studio</span><h2 class="stretch" data-stretch="80">Reformer Pilates</h2></div>
+    <p class="lead" style="max-width:520px">Carrello scorrevole e molle a resistenza variabile: tanti esercizi per postura, flessibilità, forza ed equilibrio. Ideale per potenziare l'allenamento, recuperare da un infortunio o stare meglio.</p></div>
+    <div class="track">
+      <figure><img src="{{R}}img/reformer-1.webp" alt="Esercizio di gambe al Reformer" loading="lazy"><figcaption>Forza</figcaption></figure>
+      <figure class="t"><img src="{{R}}img/reformer-6.webp" alt="Allungamento in piedi sul Reformer" loading="lazy"><figcaption>Equilibrio</figcaption></figure>
+      <figure class="b"><img src="{{R}}img/reformer-3.webp" alt="Esercizio in posizione supina sul Reformer" loading="lazy"><figcaption>Postura</figcaption></figure>
+      <figure><img src="{{R}}img/reformer-5.webp" alt="Affondo sul carrello del Reformer" loading="lazy"><figcaption>Controllo</figcaption></figure>
+      <figure class="t"><img src="{{R}}img/reformer-2.webp" alt="Lavoro sulle gambe al Reformer" loading="lazy"><figcaption>Flessibilità</figcaption></figure>
+      <figure class="b"><img src="{{R}}img/reformer-4.webp" alt="Preparazione all'esercizio sul Reformer" loading="lazy"><figcaption>Su misura</figcaption></figure>
     </div>
   </div>
 </section>
@@ -368,14 +391,15 @@ page('services/index.html', 'Servizi – Valutazioni, Reformer Pilates e program
 
 # ---------------- CONTATTI ----------------
 contact = f'''
-<section class="phero" aria-label="Contatti">
+<section class="fhero portrait" aria-label="Contatti">
+  <div class="bg"><img src="{{R}}img/silvia.webp" alt="Silvia Porzi" fetchpriority="high" style="object-position:center 22%"></div>
   <div class="wrap">
     <span class="kicker">Contatti</span>
-    <h1 class="stretch" data-stretch="100">Parliamone</h1>
-    <div class="row"><div></div><p class="lead">Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi, chiamami o passa in studio a Perugia.</p></div>
+    <h1 class="stretch">Parliamone</h1>
+    <div class="row"><p>Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi, chiamami o passa in studio a Perugia.</p><a class="btn red" href="#recapiti">Recapiti</a></div>
   </div>
 </section>
-<section class="sec" style="padding-top:0" aria-label="Recapiti">
+<section class="sec" id="recapiti" aria-label="Recapiti">
   <div class="wrap cgrid">
     <div class="cbox">
       <a class="card" href="mailto:{EMAIL}" data-cursor="Scrivi"><span class="t">Email</span><b>{EMAIL}</b><span class="s">Rispondo il prima possibile</span></a>

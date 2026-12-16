@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
 
 const RED = 0xc8140f, GREY = 0x55585c, BLACK = 0x101012;
 
@@ -201,6 +202,23 @@ export function mountPaddy(canvas, opts = {}) {
   belt.rotation.x = .18;
 
   model.rotation.set(-.25, -.5, .08);
+
+  // modello scansionato (img/paddy.glb): se esiste sostituisce quello procedurale
+  if (opts.glb) {
+    fetch(opts.glb, { method: 'HEAD' }).then(r => {
+      if (!r.ok) return;
+      new GLTFLoader().load(opts.glb, g => {
+        const scan = g.scene;
+        const box = new THREE.Box3().setFromObject(scan), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+        scan.position.sub(c);
+        const k = 3.2 / Math.max(size.x, size.y, size.z);
+        const holder = new THREE.Group(); holder.scale.setScalar(k); holder.add(scan);
+        scan.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+        model.visible = false; root.add(holder);
+        state.scan = holder;
+      });
+    }).catch(() => {});
+  }
 
   /* stato pubblico (animabile con GSAP) */
   const state = {
