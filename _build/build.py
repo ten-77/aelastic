@@ -1,47 +1,38 @@
 #!/usr/bin/env python3
-"""Genera le pagine HTML statiche del sito aeLASTIC in ../aelastic-site/."""
+"""Genera le pagine HTML statiche del sito aeLASTIC (python3 _build/build.py)."""
 import os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
-ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
 FB = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg>'
 LI = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.2c0-1.2 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z"/></svg>'
 YT = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>'
 
-SOC = {
-  'fb': 'https://www.facebook.com/aelastic.it/',
-  'ig': 'https://www.instagram.com/aelasticbysilviaporzi/',
-  'li': 'https://www.linkedin.com/in/silvia-porzi-26b814130/',
-  'yt': 'https://www.youtube.com/channel/UC-IYCJgsPMrljaD99DRi9sQ',
-}
 EMAIL = 'parcodelfitness@gmail.com'
 PHONE = '+39 338 654 5537'
 PHONE_RAW = '+393386545537'
-ADDR = 'Via del Giaggiolo, 150 — 06131 Perugia (PG)'
 REVIEW = 'https://g.page/r/CfL672tOtoFeEB0/review'
 AMORINI = 'https://www.amorini.it/prodotto/aelastic-paddy-s/'
 ADITECH = 'http://shop.aditechsrl.com/prodotto/1286/tutti-i-prodotti/aelastic-paddy'
 RG = 'https://www.researchgate.net/profile/Silvia-Porzi/research'
 SITE = 'https://www.aelastic.it'
+SOC = [('Instagram', 'https://www.instagram.com/aelasticbysilviaporzi/', IG), ('Facebook', 'https://www.facebook.com/aelastic.it/', FB),
+       ('LinkedIn', 'https://www.linkedin.com/in/silvia-porzi-26b814130/', LI), ('YouTube', 'https://www.youtube.com/channel/UC-IYCJgsPMrljaD99DRi9sQ', YT)]
 
 
-def socials():
-    return ('<div class="socials">'
-            f'<a href="{SOC["ig"]}" target="_blank" rel="noopener" aria-label="Instagram">{IG}</a>'
-            f'<a href="{SOC["fb"]}" target="_blank" rel="noopener" aria-label="Facebook">{FB}</a>'
-            f'<a href="{SOC["li"]}" target="_blank" rel="noopener" aria-label="LinkedIn">{LI}</a>'
-            f'<a href="{SOC["yt"]}" target="_blank" rel="noopener" aria-label="YouTube">{YT}</a>'
-            '</div>')
+def soc():
+    return '<div class="soc">' + ''.join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="{n}">{i}</a>' for n, u, i in SOC) + '</div>'
 
 
-def page(path, title, desc, body, active, header_light=False, og_img='img/hero.webp'):
-    depth = path.count('/')
-    R = '../' * depth
-    canon = SITE + '/' + (path.rsplit('index.html', 1)[0])
-    def cur(k):
-        return ' aria-current="page"' if k == active else ''
-    head_cls = 'site-header light' if header_light else 'site-header'
+def page(path, title, desc, body, active, module=None, og='img/hero.webp'):
+    R = '../' * path.count('/')
+    RM = R or './'
+    canon = SITE + '/' + path.rsplit('index.html', 1)[0]
+    cur = lambda k: ' aria-current="page"' if k == active else ''
+    mod = ''
+    if module:
+        mod = f'''<script type="importmap">{{"imports":{{"three":"{RM}assets/vendor/three/three.module.min.js","three/addons/":"{RM}assets/vendor/three/addons/"}}}}</script>
+<script type="module" src="{R}assets/js/{module}"></script>'''
     html = f'''<!DOCTYPE html>
 <html lang="it">
 <head>
@@ -54,387 +45,347 @@ def page(path, title, desc, body, active, header_light=False, og_img='img/hero.w
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{canon}">
-<meta property="og:image" content="{SITE}/{og_img}">
+<meta property="og:image" content="{SITE}/{og}">
 <meta property="og:locale" content="it_IT">
-<meta name="theme-color" content="#141113">
+<meta name="theme-color" content="#ece9e4">
 <link rel="icon" href="{R}img/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="{R}img/apple-touch-icon.png">
+<script>(function(){{try{{var s=sessionStorage,r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(r||(s.getItem('ae-visited')&&!s.getItem('ae-nav')))document.documentElement.classList.add('no-tr');}}catch(e){{document.documentElement.classList.add('no-tr')}}setTimeout(function(){{var t=document.querySelector('.tr');if(t&&!window.AE)t.style.display='none'}},5000)}})();</script>
+<style>html.no-tr .tr{{display:none}}</style>
+<noscript><style>.tr{{display:none}}</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{R}assets/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Hanken+Grotesk:wght@400;500;600&family=Quicksand:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{R}assets/css/app.css">
 </head>
 <body>
+<div class="tr" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="fill" d="M0 0 L0 100 L100 100 L100 0 Z"/><path class="band" d="M-2 100 L102 100" stroke-width="12" vector-effect="non-scaling-stroke"/></svg><div class="word"></div></div>
 <a class="skip" href="#main">Vai al contenuto</a>
-<header class="{head_cls}">
-  <div class="container bar">
-    <a class="logo" href="{R}" aria-label="aeLASTIC home">
-      <img class="l-light" src="{R}img/logo-white.png" alt="aeLASTIC" width="520" height="168">
-      <img class="l-dark" src="{R}img/logo.png" alt="aeLASTIC" width="520" height="168">
-    </a>
+<header class="hd">
+  <div class="wrap">
+    <a class="logo" href="{R}" aria-label="aeLASTIC, home" data-label="aeLASTIC"><img class="on-light" src="{R}img/logo.png" alt="aeLASTIC" width="520" height="168"><img class="on-dark" src="{R}img/logo-white.png" alt="" width="520" height="168"></a>
     <nav class="nav" aria-label="Principale">
-      <a href="{R}"{cur('home')}>Home</a>
-      <a href="{R}services/"{cur('services')}>Servizi</a>
-      <a href="{R}aelastic/"{cur('aelastic')}>PADDYs</a>
-      <a href="{R}contact/"{cur('contact')}>Contatti</a>
-      <a class="btn btn-red" href="{R}contact/">Prenota una valutazione</a>
+      <a href="{R}"{cur('home')} data-label="Home">Home</a>
+      <a href="{R}services/"{cur('services')} data-label="Servizi">Servizi</a>
+      <a href="{R}aelastic/"{cur('aelastic')} data-label="PADDYs">PADDYs</a>
+      <a href="{R}contact/"{cur('contact')} data-label="Contatti">Contatti</a>
+      <a class="cta" href="{R}contact/" data-label="Contatti">Prenota una valutazione</a>
     </nav>
-    <button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <button class="burger" aria-label="Apri il menu" aria-expanded="false"><i></i><i></i></button>
   </div>
 </header>
 <main id="main">
 {body.replace('{R}', R)}
 </main>
-<footer class="site-footer">
-  <div class="container">
-    <div class="f-top">
-      <div>
-        <img src="{R}img/logo-white.png" alt="aeLASTIC" width="520" height="168">
-        <p>Active Energy Training. Metodo di stabilizzazione motoria per wellness, fitness e sport, ideato da Silvia Porzi.</p>
-      </div>
-      <div>
-        <h4>Sito</h4>
-        <ul><li><a href="{R}">Home</a></li><li><a href="{R}services/">Servizi</a></li><li><a href="{R}aelastic/">aeLASTIC &amp; PADDYs</a></li><li><a href="{R}contact/">Contatti</a></li></ul>
-      </div>
-      <div>
-        <h4>Contatti</h4>
-        <ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_RAW}">{PHONE}</a></li><li>{ADDR}</li></ul>
-      </div>
-      <div>
-        <h4>Seguici</h4>
-        {socials()}
-      </div>
+<footer class="ft">
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="{R}img/logo-white.png" alt="aeLASTIC" width="520" height="168"><p>Metodo di stabilizzazione motoria ideato da Silvia Porzi, chinesiologa a Perugia.</p></div>
+      <div><h4>Pagine</h4><ul><li><a href="{R}">Home</a></li><li><a href="{R}services/">Servizi</a></li><li><a href="{R}aelastic/">PADDYs</a></li><li><a href="{R}contact/">Contatti</a></li></ul></div>
+      <div><h4>Contatti</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_RAW}">{PHONE}</a></li><li>Via del Giaggiolo 150, 06131 Perugia</li></ul></div>
+      <div><h4>Social</h4>{soc()}</div>
     </div>
-    <div class="f-big" aria-hidden="true">Through the movement</div>
-    <div class="f-bottom"><span>© <span id="yr">2026</span> aeLASTIC. Tutti i diritti riservati.</span><span>Perugia, Italia</span></div>
+    <div class="word" data-pull="100" aria-hidden="true">ae<span>lastic</span></div>
+    <div class="bot"><span>© <span id="yr">2026</span> aeLASTIC. Tutti i diritti riservati.</span><span>Through the movement</span></div>
   </div>
 </footer>
-<script src="{R}assets/js/main.js" defer></script>
+<script src="{R}assets/vendor/gsap.min.js"></script>
+<script src="{R}assets/vendor/ScrollTrigger.min.js"></script>
+<script src="{R}assets/vendor/lenis.min.js"></script>
+<script src="{R}assets/js/app.js"></script>
+{mod}
 </body>
 </html>
 '''
     full = os.path.join(OUT, path)
-    os.makedirs(os.path.dirname(full), exist_ok=True)
-    with open(full, 'w') as f:
-        f.write(html)
+    os.makedirs(os.path.dirname(full) or OUT, exist_ok=True)
+    open(full, 'w').write(html)
     print('scritto', path)
 
 
-ICON = {
-  'size': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10v4M17 10v4"/></svg>',
-  'wash': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18l-2 12H5z"/><path d="M7 12c1.5 1 3 1 4.5 0s3-1 4.5 0"/><path d="M8 4h8"/></svg>',
-  'hands': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5"/><circle cx="12" cy="13" r="3"/></svg>',
-  'plane': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16l20-8-8 14-2-6z"/></svg>',
-  'core': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',
-  'heart': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>',
-  'people': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.7 0 4.5 1.9 4.5 4.5"/></svg>',
-  'bag': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="10" rx="4"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>',
-}
+def callout(t, s, at, pos, right=False):
+    return f'<div class="callout{" r" if right else ""}" data-at="{at}" style="{pos}"><span class="ln"></span><div>{t}<small>{s}</small></div></div>'
 
-def feat(icon, t, p, d=''):
-    return f'<div class="feature reveal {d}"><div class="ico">{ICON[icon]}</div><h3>{t}</h3><p>{p}</p></div>'
+
+REFORMER_SVG = '''<svg class="rf" viewBox="0 0 1000 420" role="img" aria-label="Disegno di un Reformer Pilates: il carrello scorre e le molle si allungano">
+  <line class="bar" x1="120" y1="330" x2="120" y2="190"/><line class="bar" x1="100" y1="190" x2="140" y2="190"/>
+  <path class="frame" d="M70 330 H940 M70 350 H940"/>
+  <rect class="foot" x="90" y="350" width="26" height="46" rx="6"/><rect class="foot" x="890" y="350" width="26" height="46" rx="6"/>
+  <rect class="foot" x="490" y="350" width="22" height="40" rx="6"/>
+  <rect x="236" y="282" width="20" height="56" rx="4" class="foot"/>
+  <path class="spring" d=""/><path class="spring g" d=""/><path class="spring" d=""/>
+  <g class="car">
+    <rect class="carriage" x="420" y="280" width="290" height="44" rx="10"/>
+    <rect class="pad" x="426" y="258" width="278" height="24" rx="10"/>
+    <rect class="carriage" x="660" y="214" width="18" height="46" rx="6"/><rect class="carriage" x="620" y="214" width="18" height="46" rx="6"/>
+    <rect class="pad" x="690" y="244" width="40" height="18" rx="7"/>
+  </g>
+</svg>'''
 
 # ---------------- HOME ----------------
 home = f'''
-<section class="hero">
-  <div class="hero-media"><img src="{{R}}img/hero.webp" alt="Cintura PADDYs aeLASTIC indossata durante l'allenamento" fetchpriority="high"></div>
-  <div class="scroll-cue">Scorri</div>
-  <div class="container hero-inner">
-    <h1 class="h-display"><span class="line"><span>Active</span></span><span class="line"><span>Energy</span></span><span class="line"><span class="red">Training</span></span></h1>
-    <div class="hero-foot">
-      <div>
-        <p class="tag">through the movement.</p>
-        <p>Il metodo di stabilizzazione motoria che migliora postura, coordinazione e gesto sportivo.</p>
+<div class="stage" aria-hidden="true"><canvas></canvas></div>
+
+<section class="hero" aria-label="Introduzione">
+  <h1 class="big stretch" aria-label="Active energy training"><span>Active</span><span>Energy</span><span>Training</span></h1>
+  <div></div>
+  <div class="wrap foot">
+    <p>Il metodo di stabilizzazione motoria che usa il corpo per generare spinta: postura, coordinazione e gesto sportivo, through the movement.</p>
+    <div class="scrollhint"><i></i>Scorri</div>
+    <div class="ctas"><a class="btn red" href="{{R}}aelastic/" data-label="PADDYs">Scopri PADDYs</a><a class="btn line" href="{{R}}contact/" data-label="Contatti">Contattami</a></div>
+  </div>
+</section>
+
+<section class="anat" aria-label="Come funziona PADDYs">
+  <div class="pin">
+    <div class="head">
+      <span class="kicker">Come funziona</span>
+      <h2 class="stretch" data-stretch="85">Due punti di spinta</h2>
+      <p class="lead">PADDYs usa il sistema corpo per generare due punti di spinta, attiva la core stability e mantiene la posizione del baricentro. Ti guida nell'esecuzione del movimento.</p>
+    </div>
+    {callout('Manopola elastica', 'Prese a manopola che lasciano libere le mani.', 0.15, 'left:42%;top:16%')}
+    {callout('Cinta regolabile', 'Si adatta a ogni corporatura.', 0.95, 'right:4%;top:16%', True)}
+    {callout('Ricamo a punto raso', 'Il marchio cucito sul marsupio.', 1.25, 'left:42%;top:76%')}
+    {callout('Cuciture artigianali', 'Lavabile in lavatrice, sanificabile.', 2.0, 'right:4%;top:16%', True)}
+    {callout('Ideale per lo stretching', 'Utilissimo anche a riposo.', 2.2, 'left:42%;top:76%')}
+    <div class="meter"><b>14×10</b><span>centimetri, senza parti metalliche</span></div>
+  </div>
+</section>
+
+<section class="worlds" aria-label="Wellness, fitness, sport">
+  <div class="pin">
+    <div class="track">
+      <div class="intro">
+        <span class="kicker">Per chi è</span>
+        <h2 class="stretch">Un attrezzo, tre mondi</h2>
+        <p class="lead" style="margin-top:24px">Dalla camminata in città alla gara: aeLASTIC lavora su spinta, simmetria e controllo posturale.</p>
       </div>
-      <div class="hero-ctas on-dark">
-        <a class="btn btn-red" href="{{R}}aelastic/">Scopri PADDYs {ARROW}</a>
-        <a class="btn btn-ghost" href="{{R}}contact/">Contattami</a>
-      </div>
+      <article class="world"><img src="{{R}}img/walking.webp" alt="Camminata su tapis roulant con aeLASTIC" loading="lazy"><div class="tx"><h3 class="stretch">Wellness</h3><p>Camminare con aeLASTIC ti permette di attivare la spinta del passo, controllando la coordinazione, la simmetria ed il controllo posturale.</p></div></article>
+      <article class="world"><img src="{{R}}img/training.webp" alt="Allenamento guidato con aeLASTIC" loading="lazy"><div class="tx"><h3 class="stretch">Fitness</h3><p>Lo scopo di aeLASTIC è aiutarti a svolgere il miglior gesto sportivo, con gli attrezzi o a corpo libero.</p></div></article>
+      <article class="world"><img src="{{R}}img/race.webp" alt="Atleta all'arrivo di una gara con PADDYs" loading="lazy"><div class="tx"><h3 class="stretch">Sport</h3><p>Testato e sviluppato per gli sportivi, dalla riabilitazione post-infortunio al miglioramento del gesto tecnico.</p></div></article>
     </div>
   </div>
 </section>
 
-<div class="marquee" aria-hidden="true"><div class="marquee-track">
-  <span>Wellness</span><span>Fitness</span><span>Sport</span><span>Core stability</span><span>Postura</span><span>Prevenzione</span>
-  <span>Wellness</span><span>Fitness</span><span>Sport</span><span>Core stability</span><span>Postura</span><span>Prevenzione</span>
-</div></div>
-
-<section class="sec">
-  <div class="container">
-    <div class="sec-head">
-      <div class="reveal"><span class="eyebrow">Il metodo</span><h2>Un attrezzo.<br>Tre mondi.</h2></div>
-      <p class="lead reveal d1">aeLASTIC usa il corpo come sistema per generare spinta, attivare la core stability e guidarti nel movimento corretto. Dalla camminata quotidiana alla performance.</p>
-    </div>
-    <div class="pillars">
-      <article class="pillar reveal"><img src="{{R}}img/walking.webp" alt="Camminata con aeLASTIC su tapis roulant" loading="lazy"><span class="num">01</span><div class="body"><h3>Wellness</h3><p>Camminare con aeLASTIC ti permette di attivare la spinta del passo, controllando la coordinazione, la simmetria ed il controllo posturale.</p></div></article>
-      <article class="pillar reveal d1"><img src="{{R}}img/training.webp" alt="Allenamento guidato con aeLASTIC" loading="lazy"><span class="num">02</span><div class="body"><h3>Fitness</h3><p>Lo scopo di aeLASTIC è aiutare il soggetto a svolgere il miglior gesto sportivo.</p></div></article>
-      <article class="pillar reveal d2"><img src="{{R}}img/race.webp" alt="Atleta all'arrivo di una gara con la cintura PADDYs" loading="lazy"><span class="num">03</span><div class="body"><h3>Sport</h3><p>Testato e sviluppato per gli sportivi, dalla riabilitazione post-infortunio al miglioramento del gesto tecnico sportivo.</p></div></article>
-    </div>
-  </div>
-</section>
-
-<section class="sec dark">
-  <div class="container founder">
-    <div class="founder-photo reveal">
-      <img src="{{R}}img/silvia.webp" alt="Silvia Porzi, chinesiologa e ideatrice di aeLASTIC" loading="lazy">
-      <div class="badge"><div><b>30</b><small>anni di<br>esperienza</small></div></div>
-    </div>
-    <div class="text">
-      <span class="eyebrow reveal">Come nasce aeLASTIC</span>
-      <h2 class="reveal d1">Silvia<br>Porzi</h2>
-      <p class="lead reveal d1">Sono una chinesiologa diplomata I.S.E.F., allenatrice FIPAV e rappresentante dell'outdoor con 30 anni di esperienza in montagna.</p>
-      <p class="muted reveal d2" style="margin-top:16px">Da anni mi impegno nello studio applicativo della tecnica e didattica sportiva per il miglioramento della performance e la prevenzione degli infortuni.</p>
-      <ul class="creds reveal d2">
-        <li><b>2021</b><span>Master Universitario di I livello in Management dello sport e delle attività motorie, Università di Perugia</span></li>
-        <li><b>2015</b><span>Master Universitario di I livello, Tecnico Nazionale di Nordic Walking, Università di Verona</span></li>
-        <li><b>ISEF</b><span>Diploma I.S.E.F. e allenatrice FIPAV</span></li>
+<section class="founder" aria-label="Silvia Porzi">
+  <div class="wrap grid">
+    <div class="ph"><img src="{{R}}img/silvia.webp" alt="Silvia Porzi, chinesiologa e ideatrice di aeLASTIC" loading="lazy" data-par="6"></div>
+    <div>
+      <span class="kicker">Come nasce aeLASTIC</span>
+      <h2 class="stretch" data-stretch="90">Silvia Porzi</h2>
+      <p class="lead">Chinesiologa diplomata I.S.E.F., allenatrice FIPAV e rappresentante dell'outdoor con 30 anni di esperienza in montagna. Da anni studio la tecnica e la didattica sportiva per migliorare la performance e prevenire gli infortuni.</p>
+      <ul class="creds">
+        <li><b>2021</b><span>Master universitario di I livello in Management dello sport e delle attività motorie, Università di Perugia</span></li>
+        <li><b>2015</b><span>Master universitario di I livello, Tecnico Nazionale di Nordic Walking, Università di Verona</span></li>
+        <li><b>30 anni</b><span>di esperienza in montagna come rappresentante dell'outdoor</span></li>
       </ul>
-      <div class="quote reveal d3" style="background:var(--ink-2)">Gran parte dei dolori che si manifestano a carico della colonna vertebrale e delle articolazioni sono dovuti a posture errate ed allenamenti in sovraccarico articolare.</div>
+      <p class="quote">Gran parte dei dolori alla colonna e alle articolazioni nasce da posture errate e allenamenti in sovraccarico articolare.</p>
     </div>
   </div>
 </section>
 
-<section class="sec">
-  <div class="container uni">
-    <div class="big reveal">ADO</div>
-    <div class="reveal d1">
-      <span class="eyebrow">In università</span>
-      <h3 style="font-size:clamp(28px,3.4vw,46px);margin:18px 0 16px">Straight Stability System nel metodo aeLASTIC</h3>
-      <p class="lead">È un corso ADO presso l'Università degli Studi di Perugia, Dipartimento di Medicina, al corso di Laurea Magistrale in Scienze e tecniche dello sport e dell'attività fisica adattata e preventiva.</p>
+<section class="reformer" aria-label="Reformer Pilates">
+  <div class="pin">
+    <div class="wrap top">
+      <div><span class="kicker">In studio</span><h2 class="stretch" data-stretch="80">Reformer Pilates</h2></div>
+      <div><p class="lead">Carrello scorrevole e molle a resistenza variabile: un allenamento sicuro e personalizzato per postura, flessibilità, forza ed equilibrio.</p><p style="margin-top:22px"><a class="btn" href="{{R}}services/" data-label="Servizi">Tutti i servizi</a></p></div>
+    </div>
+    <div class="wrap" style="display:flex;align-items:flex-end">{REFORMER_SVG}</div>
+  </div>
+</section>
+
+<section class="uni" aria-label="Corso universitario">
+  <div class="wrap grid">
+    <div class="ado" aria-hidden="true">ADO</div>
+    <div>
+      <span class="kicker">In università</span>
+      <h3 style="font-size:clamp(30px,3.6vw,56px);font-stretch:80%;margin-bottom:20px">Straight Stability System nel metodo aeLASTIC</h3>
+      <p class="lead">È un corso ADO all'Università degli Studi di Perugia, Dipartimento di Medicina, nel corso di Laurea Magistrale in Scienze e tecniche dello sport e dell'attività fisica adattata e preventiva.</p>
     </div>
   </div>
 </section>
 
-<section class="partners">
-  <div class="container">
-    <span class="eyebrow">I nostri partner</span>
-    <img src="{{R}}img/partners.webp" alt="Partner: Aditech, Amorini, Basket Academy, Università degli Studi di Perugia" loading="lazy">
-  </div>
+<section class="partners" aria-label="Partner">
+  <div class="wrap"><span class="kicker" style="margin:0">I nostri partner</span><img src="{{R}}img/partners.webp" alt="Aditech, Amorini, Basket Academy, Università degli Studi di Perugia" loading="lazy"></div>
 </section>
 
-<section class="sec" style="padding-top:0">
-  <div class="container">
-    <div class="cta reveal">
-      <div><span class="eyebrow" style="color:#fff">Contattami</span><h2 style="margin-top:20px">Il tuo problema si può risolvere?</h2></div>
-      <div><p>Scrivimi o chiamami: valutiamo insieme se aeLASTIC è la soluzione giusta per te.</p><a class="btn btn-white" href="{{R}}contact/">Scopri come {ARROW}</a></div>
-    </div>
+<section class="cta" aria-label="Contatti">
+  <div class="wrap">
+    <a href="{{R}}contact/" data-label="Contatti" data-cursor="Scrivimi"><span class="huge stretch" data-pull="100">Parliamone</span></a>
+    <div class="row"><p>Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi o chiamami.</p><a class="btn light" href="{{R}}contact/" data-label="Contatti">Contattami</a></div>
   </div>
 </section>
 '''
 page('index.html', 'aeLASTIC – Active Energy Training · Through The Movement',
-     'aeLASTIC è il metodo di stabilizzazione motoria ideato da Silvia Porzi a Perugia: postura, core stability e gesto sportivo per wellness, fitness e sport.',
-     home, 'home')
+     'aeLASTIC è il metodo di stabilizzazione motoria ideato da Silvia Porzi a Perugia: PADDYs, postura, core stability e gesto sportivo per wellness, fitness e sport.',
+     home, 'home', module='home.js')
+
+# ---------------- PADDYs ----------------
+paddy = f'''
+<section class="pstage" aria-label="PADDYs in 3D">
+  <div class="pin">
+    <div class="title"><h1 class="stretch">Paddys</h1></div>
+    <canvas aria-label="Modello 3D di PADDYs: trascina per ruotarlo" data-cursor="Ruota"></canvas>
+    {callout('Manopola elastica', 'Le mani restano libere.', 1.0, 'left:8%;top:30%')}
+    {callout('Cinta regolabile', 'Fibbia a sgancio rapido.', 1.25, 'right:7%;top:62%', True)}
+    {callout('Ricamo a punto raso', 'Il marchio paddys.', 1.5, 'left:10%;top:60%')}
+    {callout('Cuciture artigianali', 'Robusto e lavabile.', 1.75, 'right:8%;top:28%', True)}
+    <div class="bottom">
+      <p>La cintura ventrale con adattatore meccanico di movimento, concepita secondo il sistema aeLASTIC di stabilizzazione motoria.</p>
+      <span class="drag"><i></i>Trascina per ruotare</span>
+      <a class="btn red" href="{AMORINI}" target="_blank" rel="noopener">Acquista PADDYs</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-label="Perché PADDYs" style="background:var(--chalk)">
+  <div class="wrap split">
+    <div><span class="kicker">Il nome</span><h2 class="stretch" data-stretch="85">Leggera, compatta, versatile</h2></div>
+    <div>
+      <p class="lead">PADDY, termine cinese per indicare la risaia, è l'attrezzo di aeLASTIC che racchiude versatilità, compattezza e leggerezza.</p>
+      <p style="margin-top:18px">Progettata per gli atleti sempre alla ricerca della leggerezza e del miglioramento della performance: funzionale nel training con attrezzi, ideale nelle sessioni a corpo libero, nei percorsi di trekking, trail e walking cittadino. Utilissima anche come strumento di stretching a riposo.</p>
+      <p style="margin-top:26px;display:flex;align-items:center;gap:14px"><span class="stars" aria-hidden="true">★★★★★</span><b>4.7/5</b> dai nostri clienti</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" aria-label="Caratteristiche tecniche">
+  <div class="wrap">
+    <div class="split" style="margin-bottom:70px;align-items:end"><div><span class="kicker">Caratteristiche tecniche</span><h2 class="stretch" data-stretch="85">Fatta per muoversi</h2></div><p class="lead">Nell'essenza degli elastici trovi il comfort delle prese a manopola, che lasciano libere le mani: il vero punto di forza di questa tecnologia.</p></div>
+    <div class="facts">
+      <div class="fact"><b>14×10</b><p>Centimetri. Senza componenti metalliche, viaggia nel bagaglio a mano.</p></div>
+      <div class="fact"><b>2</b><p>Punti di spinta che attivano la core stability e stabilizzano il baricentro.</p></div>
+      <div class="fact"><b>100%</b><p>Lavabile in lavatrice e sanificabile dopo ogni utilizzo.</p></div>
+      <div class="fact"><b>1</b><p>Custodia che diventa un comodo marsupio.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-label="Dettagli" style="background:#fff;padding-block:40px">
+  <img class="anno" src="{{R}}img/paddys-2.webp" alt="PADDYs con le parti indicate: manopola elastica, cinta regolabile, ricamo a punto raso, cuciture artigianali, ideale per lo stretching" loading="lazy">
+</section>
+
+<section class="sec" aria-label="Dove acquistare" style="background:var(--chalk)">
+  <div class="wrap">
+    <div class="split" style="margin-bottom:60px;align-items:end"><div><span class="kicker">Dove trovarla</span><h2 class="stretch" data-stretch="85">Prendi la tua</h2></div><p class="lead">Acquistala dai rivenditori ufficiali, oppure leggi le ricerche dietro il metodo.</p></div>
+    <div class="shops">
+      <a class="shop" href="{AMORINI}" target="_blank" rel="noopener"><small>Per tutti</small><h3>Acquista aeLASTIC</h3><p>PADDYs è disponibile online su Amorini.</p><small>amorini.it</small></a>
+      <a class="shop" href="{ADITECH}" target="_blank" rel="noopener"><small>Per i professionisti</small><h3>Sei un professionista?</h3><p>Trovi PADDYs nello shop Aditech.</p><small>aditechsrl.com</small></a>
+      <a class="shop" href="{RG}" target="_blank" rel="noopener"><small>Ricerca</small><h3>Research Gate</h3><p>Le pubblicazioni di Silvia Porzi sul metodo aeLASTIC.</p><small>researchgate.net</small></a>
+    </div>
+  </div>
+</section>
+'''
+page('aelastic/index.html', 'PADDYs – La cintura aeLASTIC in 3D',
+     'PADDYs è la cintura ventrale aeLASTIC con adattatore meccanico di movimento: due punti di spinta, core stability, 14x10 cm, lavabile. Guardala in 3D.',
+     paddy, 'aelastic', module='product.js', og='img/paddys-pack.webp')
 
 # ---------------- SERVIZI ----------------
-gallery = ''.join(f'<figure class="reveal"><img src="{{R}}img/reformer-{i}.webp" alt="Allenamento al Reformer Pilates" loading="lazy"></figure>' for i in [1,2,3,5,6])
+progs = [
+    ('Valutazione chinesiologica, posturometrica e stabilometrica', 'Il punto di partenza di ogni percorso.'),
+    ('Salute della donna', 'Gravidanza, post parto e pavimento pelvico.'),
+    ('Programmi posturali in correzione', 'Piede piatto, piede cavo, alluce valgo, ginocchio valgo, iperlordosi lombare, ipercifosi dorsale e iperlordosi cervicale.'),
+    ('Rieducazione funzionale post infortunio', 'Per una ripresa in sicurezza dell\'allenamento sportivo.'),
+    ('Programmi preparatori e post riabilitativi', 'Alluce valgo, piede piatto, LCA, protesi di ginocchio e protesi d\'anca.'),
+    ('Programma specifico per la gonartrosi', 'Un percorso dedicato al ginocchio.'),
+]
+prog_html = ''.join(f'<li><h3>{t}</h3><span>{s}</span></li>' for t, s in progs)
 services = f'''
-<section class="page-hero">
-  <div class="container">
-    <span class="eyebrow">Servizi</span>
-    <div class="row">
-      <h1 class="h-display" style="margin-top:20px">Valuta.<br><span class="red">Allena.</span></h1>
-      <p class="lead">Valutazioni strumentali e programmi su misura per postura, salute della donna, recupero post infortunio e performance.</p>
+<section class="phero" aria-label="Servizi">
+  <div class="wrap">
+    <span class="kicker">Servizi</span>
+    <h1 class="stretch" data-stretch="100">Valuta, allena</h1>
+    <div class="row"><div></div><p class="lead">Valutazioni strumentali e programmi su misura per postura, salute della donna, recupero post infortunio e performance.</p></div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0" aria-label="Programmi e valutazioni">
+  <div class="wrap"><ul class="prog">{prog_html}</ul></div>
+</section>
+
+<section class="sec dark" aria-label="Pedana Lizard">
+  <div class="wrap split">
+    <div>
+      <img class="brandlogo" src="{{R}}img/logo-lizard.webp" alt="Lizard" loading="lazy">
+      <h2 class="stretch" data-stretch="80">Pedana Lizard</h2>
+      <p class="lead" style="margin-top:24px">La pedana stabilometrica mostra la strategia e i compensi che metti in atto per stare in equilibrio in piedi, e se ti costano troppa energia.</p>
+      <p class="small" style="margin-top:16px">Misura anche la proiezione al suolo dei carichi posturali (posturometria). Evidenzia i problemi e dimostra l'efficacia del trattamento nelle verifiche successive.</p>
+      <div class="stats"><div><b>51,2″</b><span>per una sola acquisizione</span></div><div><b>80+</b><span>dati elaborati dal software</span></div></div>
+    </div>
+    <div class="lizard-stage" data-tilt data-cursor="Muovi"><img src="{{R}}img/pedana-1.webp" alt="Pedana stabilometrica Lizard con l'appoggio dei piedi" loading="lazy"></div>
+  </div>
+  <div class="wrap photos" style="margin-top:80px">
+    <figure class="c"><img src="{{R}}img/lizard-2.webp" alt="Valutazione posturale sulla pedana Lizard" loading="lazy"></figure>
+    <figure class="d"><img src="{{R}}img/lizard-1.webp" alt="Test stabilometrico in piedi" loading="lazy"></figure>
+    <figure class="e"><img src="{{R}}img/session.webp" alt="Esercizio guidato con aeLASTIC" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="sec" aria-label="Reformer Pilates">
+  <div class="wrap">
+    <div class="split" style="align-items:end"><div><span class="kicker">In studio</span><h2 class="stretch" data-stretch="80">Reformer Pilates</h2></div>
+    <div><p class="lead">Il carrello scorrevole e le molle a resistenza variabile permettono tantissimi esercizi per postura, flessibilità, forza ed equilibrio.</p><p style="margin-top:14px">Ideale per potenziare l'allenamento, recuperare dopo un infortunio o semplicemente stare meglio. Si adatta a tutte le esigenze e dà risultati concreti in tempi brevi.</p></div></div>
+    <div class="photos">
+      <figure class="a"><img src="{{R}}img/reformer-1.webp" alt="Esercizio al Reformer" loading="lazy"></figure>
+      <figure class="b"><img src="{{R}}img/reformer-6.webp" alt="Allungamento in piedi sul Reformer" loading="lazy"></figure>
+      <figure class="c"><img src="{{R}}img/reformer-2.webp" alt="Lavoro sulle gambe al Reformer" loading="lazy"></figure>
+      <figure class="d"><img src="{{R}}img/reformer-5.webp" alt="Affondo sul carrello del Reformer" loading="lazy"></figure>
+      <figure class="e"><img src="{{R}}img/reformer-3.webp" alt="Esercizio in posizione supina" loading="lazy"></figure>
     </div>
   </div>
 </section>
 
-<section class="sec" style="padding-top:20px">
-  <div class="container">
-    <div class="split" style="align-items:start">
-      <div class="reveal">
-        <span class="eyebrow">Programmi e valutazioni</span>
-        <h2>Su misura,<br>per te.</h2>
-        <img class="round" src="{{R}}img/session.webp" alt="Sessione di valutazione e allenamento con aeLASTIC" loading="lazy" style="margin-top:30px;aspect-ratio:4/3">
-      </div>
-      <ol class="prog reveal d1">
-        <li>Valutazione chinesiologica, posturometrica e stabilometrica</li>
-        <li>Programmi per la salute della donna: gravidanza, post parto e pavimento pelvico</li>
-        <li>Programmi posturali in correzione per piede piatto, piede cavo, alluce valgo, ginocchio valgo, iperlordosi lombare, ipercifosi dorsale e iperlordosi cervicale</li>
-        <li>Rieducazione funzionale post infortunio per una ripresa in sicurezza dell'allenamento sportivo</li>
-        <li>Programmi preparatori e post riabilitativi per alluce valgo, piede piatto, LCA, protesi di ginocchio e protesi d'anca</li>
-        <li>Programma specifico per la gonartrosi</li>
-      </ol>
+<section class="sec dark" aria-label="BioHarness">
+  <div class="wrap split">
+    <img class="round" src="{{R}}img/zephyr.webp" alt="Fascia BioHarness Zephyr indossata da un atleta" loading="lazy" style="aspect-ratio:4/3">
+    <div>
+      <img class="brandlogo" src="{{R}}img/logo-zephyr.webp" alt="Zephyr Technology" loading="lazy">
+      <h2 class="stretch" data-stretch="80">BioHarness</h2>
+      <p class="lead" style="margin-top:24px">Ideato da Zephyr Technology, monitora in tempo reale molti parametri in modo non invasivo, anche con sistemi indossabili.</p>
+      <p class="small" style="margin-top:16px">Misura le performance, il trend degli allenamenti e i progressi ottenuti nel tempo.</p>
     </div>
   </div>
 </section>
 
-<section class="sec dark">
-  <div class="container split">
-    <div class="reveal">
-      <img class="brand-logo" src="{{R}}img/logo-lizard.webp" alt="Lizard" loading="lazy">
-      <span class="eyebrow" style="display:flex">Pedana stabilometrica</span>
-      <h2 style="margin-top:20px">Pedana Lizard</h2>
-      <p class="lead">Uno strumento importantissimo per valutare la postura: mostra la strategia e i compensi che metti in atto per mantenere l'equilibrio in stazione eretta, e se questo è funzionale o comporta un eccessivo dispendio energetico.</p>
-      <p class="muted">Misura anche la proiezione al suolo dei carichi posturali, cioè la posturometria. Evidenzia i problemi e dimostra l'efficacia del trattamento nelle verifiche successive.</p>
-      <div class="stat-row">
-        <div class="stat"><b>51,2″</b><span>Una sola acquisizione</span></div>
-        <div class="stat"><b>80+</b><span>Dati elaborati</span></div>
-      </div>
-    </div>
-    <div class="media-stack reveal d1">
-      <img class="tall" src="{{R}}img/lizard-2.webp" alt="Valutazione posturale su pedana Lizard" loading="lazy">
-      <img src="{{R}}img/pedana-1.webp" alt="Pedana stabilometrica Lizard" loading="lazy" style="background:#fff;object-fit:contain;padding:12px">
-      <img src="{{R}}img/lizard-1.webp" alt="Test stabilometrico in piedi sulla pedana" loading="lazy">
-    </div>
-  </div>
-</section>
-
-<section class="sec">
-  <div class="container">
-    <div class="sec-head">
-      <div class="reveal"><span class="eyebrow">Studio</span><h2>Reformer<br>Pilates</h2></div>
-      <div class="reveal d1">
-        <p class="lead">Allenati in modo sicuro, efficace e personalizzato. Il carrello scorrevole e le molle a resistenza variabile permettono una vasta gamma di esercizi che migliorano postura, flessibilità, forza ed equilibrio.</p>
-        <p class="muted" style="margin-top:14px">Ideale per potenziare l'allenamento, recuperare dopo un infortunio o semplicemente stare meglio. Il Reformer si adatta a tutte le esigenze e dà risultati concreti in tempi brevi.</p>
-      </div>
-    </div>
-    <div class="gallery">{gallery}</div>
-  </div>
-</section>
-
-<section class="sec dark">
-  <div class="container split rev">
-    <div class="reveal">
-      <img class="brand-logo" src="{{R}}img/logo-zephyr.webp" alt="Zephyr Technology" loading="lazy">
-      <span class="eyebrow" style="display:flex">Monitoraggio</span>
-      <h2 style="margin-top:20px">BioHarness</h2>
-      <p class="lead">Ideato da Zephyr Technology, monitora in tempo reale molti parametri in modo non invasivo, anche con sistemi indossabili.</p>
-      <p class="muted">Misura le performance, il trend degli allenamenti e i progressi ottenuti, con una lettura estesa nel tempo.</p>
-    </div>
-    <img class="round reveal d1" src="{{R}}img/zephyr.webp" alt="Fascia BioHarness Zephyr indossata da un atleta" loading="lazy" style="aspect-ratio:4/3">
-  </div>
-</section>
-
-<section class="sec">
-  <div class="container">
-    <div class="cta reveal">
-      <div><span class="eyebrow" style="color:#fff">Contattami</span><h2 style="margin-top:20px">Vuoi sapere da dove partire?</h2></div>
-      <div><p>Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Parliamone.</p><a class="btn btn-white" href="{{R}}contact/">Clicca qui {ARROW}</a></div>
-    </div>
+<section class="cta" aria-label="Contatti">
+  <div class="wrap">
+    <a href="{{R}}contact/" data-label="Contatti" data-cursor="Scrivimi"><span class="huge stretch" data-pull="100">Parliamone</span></a>
+    <div class="row"><p>Vuoi sapere se il tuo problema può essere risolto con aeLASTIC?</p><a class="btn light" href="{{R}}contact/" data-label="Contatti">Contattami</a></div>
   </div>
 </section>
 '''
 page('services/index.html', 'Servizi – Valutazioni, Reformer Pilates e programmi | aeLASTIC',
      'Valutazione chinesiologica, posturometrica e stabilometrica con pedana Lizard, Reformer Pilates, BioHarness Zephyr e programmi su misura a Perugia.',
-     services, 'services', header_light=True, og_img='img/session.webp')
+     services, 'services', og='img/session.webp')
 
-# ---------------- AELASTIC / PADDYs ----------------
-paddy = f'''
-<section class="product-hero">
-  <div class="container">
-    <p style="text-align:center"><span class="eyebrow">Il prodotto aeLASTIC</span></p>
-    <h1 class="h-display" style="margin-top:22px">Paddy<em>s</em></h1>
-    <p class="lead">La cintura ventrale con adattatore meccanico di movimento, concepita secondo il sistema aeLASTIC di stabilizzazione motoria.</p>
-    <div class="ctas on-dark">
-      <a class="btn btn-red" href="{AMORINI}" target="_blank" rel="noopener">Acquista aeLASTIC {ARROW}</a>
-      <a class="btn btn-ghost" href="#caratteristiche">Caratteristiche</a>
-    </div>
-  </div>
-  <img class="shot" src="{{R}}img/paddys-2.webp" alt="Cintura PADDYs con elastici e custodia" fetchpriority="high">
-</section>
-
-<section class="sec">
-  <div class="container split">
-    <div class="reveal">
-      <span class="eyebrow">Perché PADDYs</span>
-      <h2>Leggera.<br>Compatta.<br><span class="red">Versatile.</span></h2>
-    </div>
-    <div class="reveal d1">
-      <p class="lead">PADDY, termine cinese per indicare la risaia, è l'attrezzo di aeLASTIC che racchiude versatilità, compattezza e leggerezza.</p>
-      <p class="muted" style="margin-top:16px">Progettata per gli atleti sempre alla ricerca della leggerezza e del miglioramento della performance: funzionale nel training con attrezzi, ideale nelle sessioni a corpo libero. PADDYs usa il sistema corpo per generare due punti di spinta, attiva la core stability, mantiene la posizione del baricentro e guida il movimento.</p>
-      <p class="muted" style="margin-top:16px">Ideale nei percorsi di trekking, trail e walking cittadino per una migliore mobilità di tutto il corpo, e utilissima come strumento di stretching a riposo.</p>
-      <div class="rating"><span class="stars">★★★★★</span><span><b>4.7/5</b> dai nostri clienti</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec dark" id="caratteristiche">
-  <div class="container">
-    <div class="sec-head">
-      <div class="reveal"><span class="eyebrow">Caratteristiche tecniche</span><h2>Fatta per<br>muoversi.</h2></div>
-      <p class="lead reveal d1">Nell'essenza degli elastici trovi il comfort delle prese a manopola, che lasciano libere le mani: il vero punto di forza di questa tecnologia.</p>
-    </div>
-    <div class="features">
-      {feat('hands','Mani libere','Prese a manopola che lasciano le mani libere durante il movimento.')}
-      {feat('wash','Lavabile','Si lava facilmente in lavatrice ed è sanificabile dopo ogni utilizzo.','d1')}
-      {feat('bag','Custodia marsupio','La custodia diventa un comodo marsupio da portare con te.','d2')}
-      {feat('plane','14 × 10 cm','Dimensioni ridotte e nessuna parte metallica: passa nel bagaglio a mano.','d3')}
-      {feat('core','Core stability','Due punti di spinta che attivano il core e stabilizzano il baricentro.')}
-      {feat('heart','Salute','Numerosi vantaggi per postura, articolazioni e prevenzione.','d1')}
-      {feat('people','Per tutti','Accessibile e disponibile per tutte le categorie di soggetti.','d2')}
-      {feat('size','Ovunque','Trekking, trail, walking cittadino, palestra e stretching a riposo.','d3')}
-    </div>
-  </div>
-</section>
-
-<section style="background:#000"><img src="{{R}}img/paddys-1.webp" alt="Cintura aeLASTIC con dettagli tecnici" loading="lazy" style="width:100%;max-width:1400px;margin:0 auto"></section>
-
-<section class="sec">
-  <div class="container">
-    <div class="sec-head">
-      <div class="reveal"><span class="eyebrow">Dove trovarla</span><h2>Prendi la<br>tua PADDYs</h2></div>
-      <p class="lead reveal d1">Acquista online dai nostri rivenditori ufficiali, oppure approfondisci la ricerca scientifica dietro il metodo.</p>
-    </div>
-    <div class="buy-grid">
-      <a class="buy reveal" href="{AMORINI}" target="_blank" rel="noopener"><small>Privati</small><h3>Acquista aeLASTIC</h3><p>Disponibile online su Amorini.</p><span class="go">Vai allo shop {ARROW}</span></a>
-      <a class="buy reveal d1" href="{ADITECH}" target="_blank" rel="noopener"><small>Professionisti</small><h3>Sei un professionista?</h3><p>Trovi PADDYs nello shop Aditech dedicato ai professionisti.</p><span class="go">Vai allo shop {ARROW}</span></a>
-      <a class="buy reveal d2" href="{RG}" target="_blank" rel="noopener"><small>Ricerca</small><h3>Research Gate</h3><p>Le pubblicazioni di Silvia Porzi sul metodo aeLASTIC.</p><span class="go">Leggi {ARROW}</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="sec" style="padding-top:0">
-  <div class="container">
-    <div class="pillars">
-      <article class="pillar reveal"><img src="{{R}}img/walking.webp" alt="Camminata con aeLASTIC" loading="lazy"><span class="num">01</span><div class="body"><h3>Wellness</h3><p>Attiva la spinta del passo controllando coordinazione, simmetria e controllo posturale.</p></div></article>
-      <article class="pillar reveal d1"><img src="{{R}}img/paddys-pack.webp" alt="Kit PADDYs con attrezzi da allenamento" loading="lazy"><span class="num">02</span><div class="body"><h3>Fitness</h3><p>Ti aiuta a svolgere il miglior gesto sportivo.</p></div></article>
-      <article class="pillar reveal d2"><img src="{{R}}img/race.webp" alt="Atleta in gara con PADDYs" loading="lazy"><span class="num">03</span><div class="body"><h3>Sport</h3><p>Dalla riabilitazione post-infortunio al miglioramento del gesto tecnico.</p></div></article>
-    </div>
-  </div>
-</section>
-'''
-page('aelastic/index.html', 'PADDYs – La cintura aeLASTIC per postura e core stability',
-     'PADDYs è la cintura ventrale aeLASTIC con adattatore meccanico di movimento: leggera, lavabile, 14x10 cm. Per wellness, fitness, trekking e sport.',
-     paddy, 'aelastic', og_img='img/paddys-2.webp')
-
-# ---------------- CONTACT ----------------
+# ---------------- CONTATTI ----------------
 contact = f'''
-<section class="page-hero">
-  <div class="container">
-    <span class="eyebrow">Contatti</span>
-    <div class="row">
-      <h1 class="h-display" style="margin-top:20px">Parlia<br><span class="red">moci.</span></h1>
-      <p class="lead">Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi, chiamami o passa in studio a Perugia.</p>
-    </div>
+<section class="phero" aria-label="Contatti">
+  <div class="wrap">
+    <span class="kicker">Contatti</span>
+    <h1 class="stretch" data-stretch="100">Parliamone</h1>
+    <div class="row"><div></div><p class="lead">Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi, chiamami o passa in studio a Perugia.</p></div>
   </div>
 </section>
-
-<section class="sec" style="padding-top:10px">
-  <div class="container split" style="align-items:stretch">
-    <div class="contact-grid">
-      <a class="c-card reveal" href="mailto:{EMAIL}"><small>Email</small><b>{EMAIL}</b><span>Rispondo il prima possibile</span></a>
-      <a class="c-card reveal d1" href="tel:{PHONE_RAW}"><small>Telefono</small><b>{PHONE}</b><span>Chiama o scrivi su WhatsApp</span></a>
-      <a class="c-card wide reveal d1" href="https://maps.google.com/?q=Via%20del%20Giaggiolo%20150%2C%20Perugia" target="_blank" rel="noopener"><small>Vieni a trovarci</small><b>Via del Giaggiolo, 150<br>06131 Perugia (PG)</b><span>Apri in Google Maps →</span></a>
-      <div class="c-card reveal d2"><small>Segui i nostri social</small><div style="margin-top:10px">{socials()}</div></div>
-      <a class="c-card reveal d3" href="{REVIEW}" target="_blank" rel="noopener" style="background:var(--red);color:#fff"><small style="color:#fff">Recensioni</small><b>Lascia una recensione ★</b><span style="color:rgba(255,255,255,.85)">Su Google, ci aiuta tantissimo</span></a>
+<section class="sec" style="padding-top:0" aria-label="Recapiti">
+  <div class="wrap cgrid">
+    <div class="cbox">
+      <a class="card" href="mailto:{EMAIL}" data-cursor="Scrivi"><span class="t">Email</span><b>{EMAIL}</b><span class="s">Rispondo il prima possibile</span></a>
+      <a class="card" href="tel:{PHONE_RAW}" data-cursor="Chiama"><span class="t">Telefono</span><b>{PHONE}</b><span class="s">Anche su WhatsApp</span></a>
+      <a class="card w" href="https://maps.google.com/?q=Via%20del%20Giaggiolo%20150%2C%20Perugia" target="_blank" rel="noopener"><span class="t">Studio</span><b>Via del Giaggiolo 150<br>06131 Perugia</b><span class="s">Apri in Google Maps</span></a>
+      <div class="card"><span class="t">Social</span>{soc()}</div>
+      <a class="card redc" href="{REVIEW}" target="_blank" rel="noopener" data-cursor="Grazie"><span class="t">Recensioni</span><b>Lascia una recensione</b><span class="s">Su Google, ci aiuta tantissimo</span></a>
     </div>
-    <div class="map reveal d1"><iframe title="Mappa: Via del Giaggiolo 150, Perugia" src="https://maps.google.com/maps?q=Via%20del%20Giaggiolo%20150%2C%20Perugia&t=m&z=14&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+    <div class="map"><iframe title="Mappa dello studio in Via del Giaggiolo 150, Perugia" src="https://maps.google.com/maps?q=Via%20del%20Giaggiolo%20150%2C%20Perugia&t=m&z=14&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
   </div>
 </section>
 '''
-page('contact/index.html', 'Contatti – aeLASTIC Perugia',
-     'Contatta Silvia Porzi e aeLASTIC: email, telefono e studio in Via del Giaggiolo 150 a Perugia.',
-     contact, 'contact', header_light=True)
+page('contact/index.html', 'Contatti – aeLASTIC Perugia', 'Contatta Silvia Porzi e aeLASTIC: email, telefono e studio in Via del Giaggiolo 150 a Perugia.', contact, 'contact')
 
-# 404
 nf = '''
-<section class="page-hero" style="min-height:80vh;display:flex;align-items:center">
-  <div class="container">
-    <span class="eyebrow">Errore 404</span>
-    <h1 class="h-display" style="margin-top:20px">Fuori<br><span class="red">traccia.</span></h1>
-    <p class="lead">La pagina che cerchi non esiste più. Riprendi il passo dalla home.</p>
-    <p style="margin-top:30px"><a class="btn btn-red" href="/">Torna alla home</a></p>
-  </div>
+<section class="phero" style="min-height:80vh" aria-label="Pagina non trovata">
+  <div class="wrap"><span class="kicker">Errore 404</span><h1 class="stretch" data-stretch="100">Elastico rotto</h1>
+  <div class="row"><div></div><div><p class="lead">Questa pagina non esiste più.</p><p style="margin-top:24px"><a class="btn red" href="/" data-label="Home">Torna alla home</a></p></div></div></div>
 </section>
 '''
-page('404.html', 'Pagina non trovata – aeLASTIC', 'Pagina non trovata.', nf, '', header_light=True)
+page('404.html', 'Pagina non trovata – aeLASTIC', 'Pagina non trovata.', nf, '')
