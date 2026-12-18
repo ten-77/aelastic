@@ -26,7 +26,7 @@
       lastY = y;
     }
   });
-  document.querySelectorAll('section.dark,.worlds,section.cta,.ft').forEach(sec => ScrollTrigger.create({
+  document.querySelectorAll('section.dark,.worlds,section.cta,section.online,.ft').forEach(sec => ScrollTrigger.create({
     trigger: sec, start: 'top 50px', end: 'bottom 50px', onToggle: s => hd.classList.toggle('inv', s.isActive)
   }));
   document.querySelector('.burger')?.addEventListener('click', e => {
@@ -137,7 +137,7 @@
         .to(word, { opacity: 0, duration: .25 }, 1.7);
     } else {
       word.textContent = nav.label; gsap.set(word, { opacity: 1 }); setW(word, 100);
-      ph.style.backgroundImage = `url("${nav.img}")`; gsap.set(ph, { opacity: 1, scale: 1 });
+      ph.style.backgroundImage = `url("${nav.img}")`; ph.classList.toggle('pt', /silvia|lizard/.test(nav.img)); gsap.set(ph, { opacity: 1, scale: 1 });
       tl.to(ph, { scale: 1.6, opacity: 0, duration: .7, ease: 'power3.in' }, 0)
         .to(word, { opacity: 0, duration: .3 }, .2);
     }
@@ -159,7 +159,7 @@
     tr.style.display = ''; tr.classList.add('busy');
     Object.assign(S, { mode: 'bottom', panel: 0, bend: 0, px: cx, pull: [0, 0, 0], off: [0, 0, 0], show: [0, 0, 0] });
     gsap.set([word, ph], { opacity: 0 });
-    ph.style.backgroundImage = `url("${img}")`;
+    ph.style.backgroundImage = `url("${img}")`; ph.classList.toggle('pt', /silvia|lizard/.test(img));
     draw(); lenis?.stop();
     const toY = i => (cy / H - BY[i]) * .9 + .1; // gli elastici si piegano verso il punto del clic
     gsap.timeline({ onComplete: () => { location.href = href; } })
@@ -242,14 +242,13 @@
         .from(h.querySelectorAll('.wrap > *'), { y: 60, opacity: 0, stagger: .1, duration: 1.1, ease: 'power3.out' }, .5);
     };
     document.addEventListener('ae:ready', open, { once: true });
-    if (!reduce) gsap.to(img, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: h, start: 'top top', end: 'bottom top', scrub: true } });
   });
 
   // immagine che segue il cursore sulla lista programmi
   if (fine) document.querySelectorAll('.prog[data-hover]').forEach(list => {
     const box = document.createElement('div'); box.className = 'hoverimg'; box.setAttribute('aria-hidden', 'true');
     const items = [...list.querySelectorAll('li[data-img]')];
-    items.forEach(li => { const im = new Image(); im.src = li.dataset.img; im.alt = ''; box.appendChild(im); });
+    items.forEach(li => { const im = new Image(); im.src = li.dataset.img; im.alt = ''; if (/lizard|silvia/.test(im.src)) im.className = 'pt'; box.appendChild(im); });
     document.body.appendChild(box);
     const imgs = [...box.children];
     const qx = gsap.quickTo(box, 'x', { duration: .6, ease: 'power3' }), qy = gsap.quickTo(box, 'y', { duration: .6, ease: 'power3' });
@@ -264,7 +263,6 @@
   document.querySelectorAll('.hgal').forEach(g => {
     const track = g.querySelector('.track');
     const tw = gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: 'none', scrollTrigger: { trigger: g, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
-    if (!reduce) g.querySelectorAll('figure img').forEach(img => gsap.fromTo(img, { xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: { trigger: img.parentElement, containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } }));
   });
 
   // carte impilate: quella sotto si rimpicciolisce quando arriva la successiva

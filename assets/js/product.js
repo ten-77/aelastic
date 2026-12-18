@@ -1,4 +1,4 @@
-import { mountPaddy } from './paddy3d.js?v=1797423619';
+import { mountPaddy } from './paddy3d.js?v=1797586165';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;
@@ -22,10 +22,10 @@ if (P) {
   const st = P.state;
   const tl = gsap.timeline({ scrollTrigger: { trigger: '.pstage', start: 'top top', end: 'bottom bottom', scrub: 1 } });
   tl.to(title, { opacity: .12, duration: .5 }, 0)
-    .to(st, { explode: 1, rx: .5, ry: '+=1.2', y: mob ? .9 : -.05, scale: mob ? .48 : .95, duration: 1, ease: 'power2.inOut' }, 0)
-    .to(st, { ry: '+=1', duration: 1.4, ease: 'none' }, 1)
-    .to(st, { explode: 0, pull: 1.1, rx: .1, y: mob ? .2 : -.05, scale: mob ? .55 : .85, duration: 1, ease: 'power2.inOut' }, 2.4)
-    .to(st, { pull: .1, duration: .6, ease: 'elastic.out(1,.3)' }, 3.4)
+    .to(st, { rx: .55, ry: '+=1.6', y: mob ? .9 : -.05, scale: mob ? .55 : 1.1, duration: 1, ease: 'power2.inOut' }, 0)
+    .to(st, { ry: '+=3.1', rx: -.45, duration: 1.4, ease: 'none' }, 1)
+    .to(st, { ry: '+=1.58', rx: 0, y: mob ? .2 : -.05, scale: mob ? .55 : .85, duration: 1, ease: 'power2.inOut' }, 2.4)
+    
     .to(title, { opacity: 1, duration: .5 }, 3.2);
   document.querySelectorAll('.pstage .callout').forEach((c, i) => {
     if (mob) c.style.top = (60 + i * 6.5) + 'vh';

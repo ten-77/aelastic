@@ -209,12 +209,23 @@ export function mountPaddy(canvas, opts = {}) {
       if (!r.ok) return;
       new GLTFLoader().load(opts.glb, g => {
         const scan = g.scene;
-        const box = new THREE.Box3().setFromObject(scan), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
-        scan.position.sub(c);
-        const k = 3.2 / Math.max(size.x, size.y, size.z);
-        const holder = new THREE.Group(); holder.scale.setScalar(k); holder.add(scan);
-        scan.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+        // la scansione è "sdraiata" (logo verso +Y): la mettiamo in piedi con il ricamo verso la camera
+        const upright = new THREE.Group(); upright.add(scan); upright.rotation.x = Math.PI / 2;
+        upright.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(upright), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+        const holder = new THREE.Group(), inner = new THREE.Group();
+        inner.add(upright); upright.position.sub(c);
+        const k = (opts.width ?? 2.5) / size.x;
+        holder.scale.setScalar(k); holder.add(inner);
+        scan.traverse(o => {
+          if (!o.isMesh) return;
+          o.castShadow = true;
+          const m = o.material;
+          if (m) { m.envMapIntensity = 1.1; m.roughness = Math.min(1, (m.roughness ?? 1) * .85); m.side = THREE.DoubleSide; m.needsUpdate = true; }
+        });
         model.visible = false; root.add(holder);
+        rim.intensity = .5; rim.color.set(0xffe2dc); key.intensity = 2.6;
+        holder.userData.inner = inner;
         state.scan = holder;
       });
     }).catch(() => {});
@@ -231,11 +242,17 @@ export function mountPaddy(canvas, opts = {}) {
   addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
 
   // trascinamento per ruotare
-  let drag = null, dragRot = 0, dragVel = 0;
+  let drag = null, dragRot = 0, dragVel = 0, dragTilt = 0, dragTiltVel = 0;
   if (opts.draggable) {
     canvas.style.touchAction = 'pan-y';
-    canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
-    canvas.addEventListener('pointermove', e => { if (drag === null) return; const d = (e.clientX - drag) * .01; dragRot += d; dragVel = d; drag = e.clientX; });
+    canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+    canvas.addEventListener('pointermove', e => {
+      if (drag === null) return;
+      const d = (e.clientX - drag.x) * .01, dy = (e.clientY - drag.y) * .01;
+      dragRot += d; dragVel = d;
+      if (e.pointerType !== 'touch') { dragTilt = Math.max(-1.5, Math.min(1.5, dragTilt + dy)); dragTiltVel = dy; }
+      drag = { x: e.clientX, y: e.clientY };
+    });
     const up = () => { drag = null; canvas.style.cursor = ''; };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   }
@@ -261,7 +278,7 @@ export function mountPaddy(canvas, opts = {}) {
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
     mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
     spinAcc += dt * state.spin * (reduce ? .5 : 1);
-    if (drag === null) { dragRot += dragVel; dragVel *= .94; }
+    if (drag === null) { dragRot += dragVel; dragVel *= .94; dragTilt *= .97; }
 
     // elastici: respiro + trazione
     const wob = reduce ? 0 : Math.sin(t * 1.6) * .06;
@@ -282,7 +299,7 @@ export function mountPaddy(canvas, opts = {}) {
     root.position.set(state.x, state.y + (reduce ? 0 : Math.sin(t * .9) * .06), state.z);
     root.scale.setScalar(state.scale);
     root.rotation.set(
-      state.rx + mouse.y * .35 * state.mouse,
+      state.rx + dragTilt + mouse.y * .35 * state.mouse,
       state.ry + spinAcc + dragRot + mouse.x * .6 * state.mouse,
       state.rz
     );

@@ -1,4 +1,4 @@
-import { mountPaddy } from './paddy3d.js?v=1797423619';
+import { mountPaddy } from './paddy3d.js?v=1797586165';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;
@@ -65,9 +65,6 @@ const track = document.querySelector('.worlds .track');
 if (track) {
   const dist = () => track.scrollWidth - innerWidth;
   const h = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.worlds', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
-  document.querySelectorAll('.world img').forEach(img => {
-    gsap.fromTo(img, { xPercent: -8 }, { xPercent: 8, ease: 'none', scrollTrigger: { trigger: img.closest('.world'), containerAnimation: h, start: 'left right', end: 'right left', scrub: true } });
-  });
   document.querySelectorAll('.world h3').forEach(el => {
     const p = { v: 62 };
     ScrollTrigger.create({ trigger: el.closest('.world'), containerAnimation: h, start: 'left 70%', once: true,

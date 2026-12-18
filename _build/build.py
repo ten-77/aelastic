@@ -17,6 +17,8 @@ AMORINI = 'https://www.amorini.it/prodotto/aelastic-paddy-s/'
 ADITECH = 'http://shop.aditechsrl.com/prodotto/1286/tutti-i-prodotti/aelastic-paddy'
 RG = 'https://www.researchgate.net/profile/Silvia-Porzi/research'
 SITE = 'https://www.aelastic.it'
+ADDR = 'Via del Giaggiolo 150, 06131 Perugia'
+MAPS = 'https://maps.google.com/?q=Via%20del%20Giaggiolo%20150%2C%20Perugia'
 SOC = [('Instagram', 'https://www.instagram.com/aelasticbysilviaporzi/', IG), ('Facebook', 'https://www.facebook.com/aelastic.it/', FB),
        ('LinkedIn', 'https://www.linkedin.com/in/silvia-porzi-26b814130/', LI), ('YouTube', 'https://www.youtube.com/channel/UC-IYCJgsPMrljaD99DRi9sQ', YT)]
 
@@ -83,7 +85,7 @@ def page(path, title, desc, body, active, module=None, og='img/hero.webp'):
     <div class="cols">
       <div><img src="{R}img/logo-white.png" alt="aeLASTIC" width="520" height="168"><p>Metodo di stabilizzazione motoria ideato da Silvia Porzi, chinesiologa a Perugia.</p></div>
       <div><h4>Pagine</h4><ul><li><a href="{R}">Home</a></li><li><a href="{R}services/">Servizi</a></li><li><a href="{R}aelastic/">PADDYs</a></li><li><a href="{R}contact/">Contatti</a></li></ul></div>
-      <div><h4>Contatti</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="tel:{PHONE_RAW}">{PHONE}</a></li><li>Via del Giaggiolo 150, 06131 Perugia</li></ul></div>
+      <div><h4>Contatti</h4><ul><li>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></li><li>Telefono e WhatsApp: <a href="tel:{PHONE_RAW}">{PHONE}</a></li><li>Studio: <a href="{MAPS}" target="_blank" rel="noopener">{ADDR}</a></li><li class="onl">Valutazioni e trattamenti anche online</li></ul></div>
       <div><h4>Social</h4>{soc()}</div>
     </div>
     <div class="word" data-pull="100" aria-hidden="true">ae<span>lastic</span></div>
@@ -185,7 +187,7 @@ home = f'''
 
 <section class="founder" aria-label="Silvia Porzi">
   <div class="wrap grid">
-    <div class="ph"><img src="{{R}}img/silvia.webp" alt="Silvia Porzi, chinesiologa e ideatrice di aeLASTIC" loading="lazy" data-par="6"></div>
+    <div class="ph"><img src="{{R}}img/silvia.webp" alt="Silvia Porzi, chinesiologa e ideatrice di aeLASTIC" loading="lazy" width="933" height="1400"></div>
     <div>
       <span class="kicker">Come nasce aeLASTIC</span>
       <h2 class="stretch" data-stretch="90">Silvia Porzi</h2>
@@ -210,25 +212,32 @@ home = f'''
   </div>
 </section>
 
-<section class="uni" aria-label="Corso universitario">
+<section class="uni" aria-label="Collaborazione universitaria">
   <div class="wrap grid">
-    <div class="ado" aria-hidden="true">ADO</div>
+    <div class="ado" aria-hidden="true">VU</div>
     <div>
       <span class="kicker">In università</span>
-      <h3 style="font-size:clamp(30px,3.6vw,56px);font-stretch:80%;margin-bottom:20px">Straight Stability System nel metodo aeLASTIC</h3>
-      <p class="lead">È un corso ADO all'Università degli Studi di Perugia, Dipartimento di Medicina, nel corso di Laurea Magistrale in Scienze e tecniche dello sport e dell'attività fisica adattata e preventiva.</p>
+      <h3 style="font-size:clamp(30px,3.6vw,56px);font-stretch:80%;margin-bottom:20px">In collaborazione con la Victoria University</h3>
+      <p class="lead">Il metodo aeLASTIC collabora con la Victoria University.</p>
     </div>
   </div>
 </section>
 
+<section class="online" aria-label="Valutazioni e trattamenti online">
+  <div class="wrap">
+    <div><span class="kicker" style="color:#fff">Anche a distanza</span><h2 class="stretch" data-stretch="85">Valutazioni e trattamenti online</h2></div>
+    <div><p>Non sei a Perugia? Le valutazioni e i trattamenti si possono fare anche online, in videochiamata. Per informazioni chiama o scrivi su WhatsApp:</p><a class="tel" href="tel:{PHONE_RAW}">{PHONE}</a></div>
+  </div>
+</section>
+
 <section class="partners" aria-label="Partner">
-  <div class="wrap"><span class="kicker" style="margin:0">I nostri partner</span><img src="{{R}}img/partners.webp" alt="Aditech, Amorini, Basket Academy, Università degli Studi di Perugia" loading="lazy"></div>
+  <div class="wrap"><span class="kicker" style="margin:0">I nostri partner</span><img src="{{R}}img/partners.webp" alt="Aditech, Amorini, Basket Academy" loading="lazy" width="1150" height="250"><span class="vu">Victoria University</span></div>
 </section>
 
 <section class="cta" aria-label="Contatti">
   <div class="wrap">
     <a href="{{R}}contact/" data-label="Contatti" data-cursor="Scrivimi"><span class="huge stretch" data-pull="100">Parliamone</span></a>
-    <div class="row"><p>Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi o chiamami.</p><a class="btn light" href="{{R}}contact/" data-label="Contatti">Contattami</a></div>
+    <div class="row"><p>Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi o chiamami al {PHONE}, anche per una valutazione online.</p><a class="btn light" href="{{R}}contact/" data-label="Contatti">Contattami</a></div>
   </div>
 </section>
 '''
@@ -325,12 +334,19 @@ services = f'''
   <div class="wrap">
     <span class="kicker">Servizi</span>
     <h1 class="stretch">Valuta, allena</h1>
-    <div class="row"><p>Valutazioni strumentali e programmi su misura per postura, salute della donna, recupero post infortunio e performance.</p><a class="btn red" href="#programmi">I programmi</a></div>
+    <div class="row"><p>Valutazioni strumentali e programmi su misura per postura, salute della donna, recupero post infortunio e performance. In studio a Perugia o online.</p><a class="btn red" href="#programmi">I programmi</a></div>
   </div>
 </section>
 
 <section class="sec" id="programmi" aria-label="Programmi e valutazioni">
   <div class="wrap"><span class="kicker">Programmi e valutazioni</span><ul class="prog" data-hover>{prog_html}</ul></div>
+</section>
+
+<section class="online" aria-label="Valutazioni e trattamenti online">
+  <div class="wrap">
+    <div><span class="kicker" style="color:#fff">Anche a distanza</span><h2 class="stretch" data-stretch="85">Valutazioni e trattamenti online</h2></div>
+    <div><p>Non sei a Perugia? Le valutazioni e i trattamenti si possono fare anche online, in videochiamata. Per informazioni chiama o scrivi su WhatsApp:</p><a class="tel" href="tel:{PHONE_RAW}">{PHONE}</a></div>
+  </div>
 </section>
 
 <section class="sec dark" aria-label="Pedana Lizard">
@@ -368,7 +384,7 @@ services = f'''
 
 <section class="sec dark" aria-label="BioHarness">
   <div class="wrap split">
-    <img class="round" src="{{R}}img/zephyr.webp" alt="Fascia BioHarness Zephyr indossata da un atleta" loading="lazy" style="aspect-ratio:4/3">
+    <img class="round" src="{{R}}img/zephyr.webp" alt="Fascia BioHarness Zephyr indossata da un atleta" loading="lazy" width="1600" height="1067">
     <div>
       <img class="brandlogo" src="{{R}}img/logo-zephyr.webp" alt="Zephyr Technology" loading="lazy">
       <h2 class="stretch" data-stretch="80">BioHarness</h2>
@@ -392,23 +408,27 @@ page('services/index.html', 'Servizi – Valutazioni, Reformer Pilates e program
 # ---------------- CONTATTI ----------------
 contact = f'''
 <section class="fhero portrait" aria-label="Contatti">
-  <div class="bg"><img src="{{R}}img/silvia.webp" alt="Silvia Porzi" fetchpriority="high" style="object-position:center 22%"></div>
+  <div class="bg"><img src="{{R}}img/silvia.webp" alt="Silvia Porzi" fetchpriority="high" width="933" height="1400"></div>
   <div class="wrap">
     <span class="kicker">Contatti</span>
     <h1 class="stretch">Parliamone</h1>
-    <div class="row"><p>Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi, chiamami o passa in studio a Perugia.</p><a class="btn red" href="#recapiti">Recapiti</a></div>
+    <div class="row"><p>Vuoi sapere se il tuo problema può essere risolto con aeLASTIC? Scrivimi, chiamami o passa in studio a Perugia. Valutazioni e trattamenti anche online.</p><a class="btn red" href="#recapiti">Recapiti</a></div>
   </div>
 </section>
 <section class="sec" id="recapiti" aria-label="Recapiti">
-  <div class="wrap cgrid">
-    <div class="cbox">
-      <a class="card" href="mailto:{EMAIL}" data-cursor="Scrivi"><span class="t">Email</span><b>{EMAIL}</b><span class="s">Rispondo il prima possibile</span></a>
-      <a class="card" href="tel:{PHONE_RAW}" data-cursor="Chiama"><span class="t">Telefono</span><b>{PHONE}</b><span class="s">Anche su WhatsApp</span></a>
-      <a class="card w" href="https://maps.google.com/?q=Via%20del%20Giaggiolo%20150%2C%20Perugia" target="_blank" rel="noopener"><span class="t">Studio</span><b>Via del Giaggiolo 150<br>06131 Perugia</b><span class="s">Apri in Google Maps</span></a>
-      <div class="card"><span class="t">Social</span>{soc()}</div>
-      <a class="card redc" href="{REVIEW}" target="_blank" rel="noopener" data-cursor="Grazie"><span class="t">Recensioni</span><b>Lascia una recensione</b><span class="s">Su Google, ci aiuta tantissimo</span></a>
+  <div class="wrap">
+    <ul class="clist">
+      <li><a href="mailto:{EMAIL}"><span class="t">Email</span><b>{EMAIL}</b><span class="s">Scrivimi</span></a></li>
+      <li><a href="tel:{PHONE_RAW}"><span class="t">Telefono e WhatsApp</span><b>{PHONE}</b><span class="s">Chiamami</span></a></li>
+      <li><a href="{MAPS}" target="_blank" rel="noopener"><span class="t">Studio</span><b>{ADDR}</b><span class="s">Apri la mappa</span></a></li>
+      <li><a href="tel:{PHONE_RAW}"><span class="t">Online</span><b>Valutazioni e trattamenti online</b><span class="s">Info al {PHONE}</span></a></li>
+      <li><a href="{REVIEW}" target="_blank" rel="noopener"><span class="t">Recensioni</span><b>Lascia una recensione su Google</b><span class="s">Ci aiuta tantissimo</span></a></li>
+      <li><div class="row"><span class="t">Social</span>{soc()}<span></span></div></li>
+    </ul>
+    <div class="cmore">
+      <div class="map"><iframe title="Mappa dello studio in Via del Giaggiolo 150, Perugia" src="https://maps.google.com/maps?q=Via%20del%20Giaggiolo%20150%2C%20Perugia&t=m&z=14&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="card redc" style="justify-content:flex-end"><span class="t">Anche a distanza</span><b style="white-space:normal">Valutazioni e trattamenti si fanno anche online.</b><span class="s" style="opacity:.9">Per informazioni chiama il {PHONE}.</span></div>
     </div>
-    <div class="map"><iframe title="Mappa dello studio in Via del Giaggiolo 150, Perugia" src="https://maps.google.com/maps?q=Via%20del%20Giaggiolo%20150%2C%20Perugia&t=m&z=14&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
   </div>
 </section>
 '''
