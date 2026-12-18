@@ -260,13 +260,13 @@
   });
 
   // galleria orizzontale
-  document.querySelectorAll('.hgal').forEach(g => {
+  if (innerWidth >= 900) document.querySelectorAll('.hgal').forEach(g => {
     const track = g.querySelector('.track');
     const tw = gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: 'none', scrollTrigger: { trigger: g, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
   });
 
   // carte impilate: quella sotto si rimpicciolisce quando arriva la successiva
-  document.querySelectorAll('.stack .scard').forEach((c, i, all) => {
+  if (innerWidth >= 900) document.querySelectorAll('.stack .scard').forEach((c, i, all) => {
     const next = all[i + 1]; if (!next) return;
     gsap.to(c, { scale: .9, filter: 'brightness(.55)', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 10%', scrub: true } });
   });

@@ -1,4 +1,4 @@
-import { mountPaddy } from './paddy3d.js?v=1797588856';
+import { mountPaddy } from './paddy3d.js?v=1797590040';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;
@@ -7,13 +7,13 @@ try { P = mountPaddy(document.querySelector('.pstage canvas'), { spin: .25, drag
 
 const title = document.querySelector('.pstage .title h1');
 const setW = v => title.style.fontStretch = v + '%';
-setW(reduce ? 100 : 62);
+setW(reduce ? (mob ? 90 : 100) : 62);
 if (P) Object.assign(P.state, { scale: reduce ? (mob ? .8 : 1.05) : .2, y: mob ? .2 : -.05 });
 
 document.addEventListener('ae:ready', () => {
   if (reduce) return;
   const p = { v: 62 };
-  gsap.to(p, { v: 125, duration: 2.2, ease: 'elastic.out(1,.3)', onUpdate: () => setW(p.v) });
+  gsap.to(p, { v: mob ? 90 : 125, duration: 2.2, ease: 'elastic.out(1,.3)', onUpdate: () => setW(p.v) });
   if (P) gsap.to(P.state, { scale: mob ? .8 : 1.05, duration: 2.2, ease: 'elastic.out(1,.45)', delay: .1 });
   gsap.from('.pstage .bottom > *', { y: 30, opacity: 0, stagger: .1, duration: 1, delay: .5, ease: 'power3.out' });
 }, { once: true });

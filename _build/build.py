@@ -85,7 +85,7 @@ def page(path, title, desc, body, active, module=None, og='img/hero.webp'):
     <div class="cols">
       <div><img src="{R}img/logo-white.png" alt="aeLASTIC" width="520" height="168"><p>Metodo di stabilizzazione motoria ideato da Silvia Porzi, chinesiologa a Perugia.</p></div>
       <div><h4>Pagine</h4><ul><li><a href="{R}">Home</a></li><li><a href="{R}services/">Servizi</a></li><li><a href="{R}aelastic/">PADDYs</a></li><li><a href="{R}contact/">Contatti</a></li></ul></div>
-      <div><h4>Contatti</h4><ul><li>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></li><li>Telefono e WhatsApp: <a href="tel:{PHONE_RAW}">{PHONE}</a></li><li>Studio: <a href="{MAPS}" target="_blank" rel="noopener">{ADDR}</a></li><li class="onl">Valutazioni e trattamenti anche online</li></ul></div>
+      <div><h4>Contatti</h4><ul class="fc"><li><span>Email</span><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><span>Telefono e WhatsApp</span><a href="tel:{PHONE_RAW}">{PHONE}</a></li><li><span>Studio</span><a href="{MAPS}" target="_blank" rel="noopener">{ADDR}</a></li><li class="onl"><span>Online</span>Valutazioni e trattamenti anche online</li></ul></div>
       <div><h4>Social</h4>{soc()}</div>
     </div>
     <div class="word" data-pull="100" aria-hidden="true">ae<span>lastic</span></div>
@@ -300,6 +300,7 @@ paddy = f'''
 
 <section class="sec" aria-label="Dettagli" style="background:#fff;padding-block:40px">
   <img class="anno" src="{{R}}img/paddys-2.webp" alt="PADDYs con le parti indicate: manopola elastica, cinta regolabile, ricamo a punto raso, cuciture artigianali, ideale per lo stretching" loading="lazy">
+  <ul class="anno-list"><li>Manopola elastica</li><li>Cinta regolabile</li><li>Ricamo a punto raso</li><li>Cuciture artigianali</li><li>Ideale per lo stretching</li></ul>
 </section>
 
 <section class="sec" aria-label="Dove acquistare" style="background:var(--chalk)">

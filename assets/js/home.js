@@ -1,4 +1,4 @@
-import { mountPaddy } from './paddy3d.js?v=1797588856';
+import { mountPaddy } from './paddy3d.js?v=1797590040';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;
@@ -36,16 +36,16 @@ if (!reduce) {
 if (P) {
   const st = P.state;
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } })
-    .to(st, { x: mob ? 0 : 1.25, y: mob ? -.2 : -.05, rx: .25, ry: -.6, scale: mob ? .55 : .9, ease: 'none' });
+    .to(st, { x: mob ? 0 : 1.25, y: mob ? -.62 : -.05, rx: .25, ry: -.6, scale: mob ? .45 : .9, ease: 'none' });
 
   const tl = gsap.timeline({ scrollTrigger: { trigger: '.anat', start: 'top top', end: 'bottom bottom', scrub: 1 } });
-  tl.to(st, { pull: 1.1, ry: .9, rx: .1, scale: mob ? .55 : .92, duration: 1, ease: 'none' })
+  tl.to(st, { pull: 1.1, ry: .9, rx: .1, scale: mob ? .45 : .92, duration: 1, ease: 'none' })
     .to(st, { pull: .2, ry: 2.4, rx: .45, duration: 1, ease: 'none' })
     .to(st, { pull: 1.3, ry: 3.4, rx: 0, duration: 1, ease: 'none' });
 
   // callout
   document.querySelectorAll('.anat .callout').forEach((c, i) => {
-    if (mob) Object.assign(c.style, { top: 'auto', bottom: (24 + (i % 2) * 8) + 'vh' });
+    if (mob) Object.assign(c.style, { top: 'auto', bottom: (21 + (i % 2) * 6) + 'vh' });
     const at = +c.dataset.at;
     tl.fromTo(c, { opacity: 0, x: c.classList.contains('r') ? 30 : -30 }, { opacity: 1, x: 0, duration: .25 }, at)
       .fromTo(c.querySelector('.ln'), { scaleX: 0 }, { scaleX: 1, duration: .25 }, at)
@@ -62,7 +62,7 @@ if (P) {
 
 /* ---------- tre mondi: scorrimento orizzontale ---------- */
 const track = document.querySelector('.worlds .track');
-if (track) {
+if (track && !mob) {
   const dist = () => track.scrollWidth - innerWidth;
   const h = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.worlds', start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } });
   document.querySelectorAll('.world h3').forEach(el => {

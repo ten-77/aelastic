@@ -224,6 +224,7 @@ export function mountPaddy(canvas, opts = {}) {
           if (m) { m.envMapIntensity = 1.1; m.roughness = Math.min(1, (m.roughness ?? 1) * .85); m.side = THREE.DoubleSide; m.needsUpdate = true; }
         });
         model.visible = false; root.add(holder);
+        shadow.visible = innerWidth >= 760; shadow.material.opacity = .1;
         rim.intensity = .5; rim.color.set(0xffe2dc); key.intensity = 2.6;
         holder.userData.inner = inner;
         state.scan = holder;
@@ -303,7 +304,7 @@ export function mountPaddy(canvas, opts = {}) {
       state.ry + spinAcc + dragRot + mouse.x * .6 * state.mouse,
       state.rz
     );
-    shadow.material.opacity = .18 * state.shadow;
+    shadow.material.opacity = (state.scan ? .1 : .18) * state.shadow;
     renderer.render(scene, camera);
   }
   frame();
