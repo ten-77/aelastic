@@ -1,9 +1,9 @@
-import { mountPaddy } from './paddy3d.js?v=1797590759';
+import { mountPaddy } from './paddy3d.js?v=1797592094';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;
 let P = null;
-try { P = mountPaddy(document.querySelector('.stage canvas'), { spin: .22, industrial: true, shadow: false }); } catch (e) { document.querySelector('.stage')?.remove(); }
+try { P = mountPaddy(document.querySelector('.stage canvas'), { spin: .22, shadow: false, glb: new URL('../../img/paddy.glb', import.meta.url).href }); } catch (e) { document.querySelector('.stage')?.remove(); }
 
 /* ---------- hero: parole che si allungano ---------- */
 const words = [...document.querySelectorAll('.hero .big span')];

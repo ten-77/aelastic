@@ -221,10 +221,14 @@ export function mountPaddy(canvas, opts = {}) {
           if (!o.isMesh) return;
           o.castShadow = true;
           const m = o.material;
-          if (m) { m.envMapIntensity = 1.1; m.roughness = Math.min(1, (m.roughness ?? 1) * .85); m.side = THREE.DoubleSide; m.needsUpdate = true; }
+          if (m) {
+            m.envMapIntensity = 1.1; m.side = THREE.DoubleSide;
+            if (/fabric/.test(m.name)) { const w = nylonTexture(); w.repeat.set(40, 40); m.bumpMap = w; m.bumpScale = .25; m.roughness = .6; }
+            m.needsUpdate = true;
+          }
         });
         model.visible = false; root.add(holder);
-        shadow.visible = innerWidth >= 760; shadow.material.opacity = .1;
+        shadow.visible = innerWidth >= 760 && opts.shadow !== false; shadow.material.opacity = .1;
         rim.intensity = .5; rim.color.set(0xffe2dc); key.intensity = 2.6;
         holder.userData.inner = inner;
         state.scan = holder;

@@ -1,9 +1,9 @@
-import { mountPaddy } from './paddy3d.js?v=1797590759';
+import { mountPaddy } from './paddy3d.js?v=1797592094';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;
 let P = null;
-try { P = mountPaddy(document.querySelector('.pstage canvas'), { spin: .25, draggable: true, mouse: .6 , industrial: true }); } catch (e) { console.warn(e); }
+try { P = mountPaddy(document.querySelector('.pstage canvas'), { spin: .25, draggable: true, mouse: .6, glb: new URL('../../img/paddy.glb', import.meta.url).href }); } catch (e) { console.warn(e); }
 
 const title = document.querySelector('.pstage .title h1');
 const setW = v => title.style.fontStretch = v + '%';
