@@ -1,4 +1,4 @@
-import { mountPaddy } from './paddy3d.js?v=1797586165';
+import { mountPaddy } from './paddy3d.js?v=1797588856';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;

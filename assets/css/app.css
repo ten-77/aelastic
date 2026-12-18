@@ -502,3 +502,6 @@ body{font-size:18px}
 @media (max-width:900px){.fhero:not(.portrait) .bg{height:auto}.fhero:not(.portrait) h1{font-size:12.4vw}}
 .mask .cap{right:calc((100vw - min(92vw,138svh))/2 + 32px);bottom:calc((100svh - min(92vw,138svh)/1.5)/2 + 28px);max-width:340px;left:auto}
 @media (max-width:900px){.mask .cap{left:var(--gut);right:var(--gut);bottom:8vh;max-width:none;color:var(--ink)}.mask .cap .kicker{color:var(--red)!important}}
+.uni .uvl{width:clamp(160px,20vw,300px);height:auto}
+.partners .uvl-s{width:clamp(80px,8vw,120px);height:auto;mix-blend-mode:normal}
+.partners .wrap{justify-content:flex-start;gap:clamp(30px,5vw,80px)}

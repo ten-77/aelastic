@@ -214,11 +214,11 @@ home = f'''
 
 <section class="uni" aria-label="Collaborazione universitaria">
   <div class="wrap grid">
-    <div class="ado" aria-hidden="true">VU</div>
+    <img class="uvl" src="{{R}}img/uvl.webp" alt="Logo University of Victoria, London (UK)" width="512" height="512" loading="lazy">
     <div>
       <span class="kicker">In università</span>
-      <h3 style="font-size:clamp(30px,3.6vw,56px);font-stretch:80%;margin-bottom:20px">In collaborazione con la Victoria University</h3>
-      <p class="lead">Il metodo aeLASTIC collabora con la Victoria University.</p>
+      <h3 style="font-size:clamp(30px,3.6vw,56px);font-stretch:80%;margin-bottom:20px">In collaborazione con la University of Victoria, London (UK)</h3>
+      <p class="lead">Il metodo aeLASTIC collabora con la University of Victoria di Londra.</p>
     </div>
   </div>
 </section>
@@ -231,7 +231,7 @@ home = f'''
 </section>
 
 <section class="partners" aria-label="Partner">
-  <div class="wrap"><span class="kicker" style="margin:0">I nostri partner</span><img src="{{R}}img/partners.webp" alt="Aditech, Amorini, Basket Academy" loading="lazy" width="1150" height="250"><span class="vu">Victoria University</span></div>
+  <div class="wrap"><span class="kicker" style="margin:0">I nostri partner</span><img src="{{R}}img/partners.webp" alt="Aditech, Amorini, Basket Academy" loading="lazy" width="1150" height="250"><img class="uvl-s" src="{{R}}img/uvl.webp" alt="University of Victoria, London (UK)" width="512" height="512" loading="lazy"></div>
 </section>
 
 <section class="cta" aria-label="Contatti">
