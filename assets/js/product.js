@@ -1,9 +1,9 @@
-import { mountPaddy } from './paddy3d.js?v=1797590040';
+import { mountPaddy } from './paddy3d.js?v=1797590759';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;
 let P = null;
-try { P = mountPaddy(document.querySelector('.pstage canvas'), { spin: .25, draggable: true, mouse: .6, glb: new URL('../../img/paddy.glb', import.meta.url).href }); } catch (e) { console.warn(e); }
+try { P = mountPaddy(document.querySelector('.pstage canvas'), { spin: .25, draggable: true, mouse: .6 , industrial: true }); } catch (e) { console.warn(e); }
 
 const title = document.querySelector('.pstage .title h1');
 const setW = v => title.style.fontStretch = v + '%';
@@ -22,7 +22,7 @@ if (P) {
   const st = P.state;
   const tl = gsap.timeline({ scrollTrigger: { trigger: '.pstage', start: 'top top', end: 'bottom bottom', scrub: 1 } });
   tl.to(title, { opacity: .12, duration: .5 }, 0)
-    .to(st, { rx: .55, ry: '+=1.6', y: mob ? .9 : -.05, scale: mob ? .55 : 1.1, duration: 1, ease: 'power2.inOut' }, 0)
+    .to(st, { rx: .55, ry: '+=1.6', y: mob ? .9 : -.05, scale: mob ? .55 : .88, duration: 1, ease: 'power2.inOut' }, 0)
     .to(st, { ry: '+=3.1', rx: -.45, duration: 1.4, ease: 'none' }, 1)
     .to(st, { ry: '+=1.58', rx: 0, y: mob ? .2 : -.05, scale: mob ? .55 : .85, duration: 1, ease: 'power2.inOut' }, 2.4)
     

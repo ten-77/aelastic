@@ -54,43 +54,6 @@
     el.addEventListener('mouseleave', () => gsap.to(p, { v: base, duration: 1.4, ease: 'elastic.out(1.1,.3)', onUpdate: () => setW(el, p.v) }));
   });
 
-  /* ---------- cursore PADDY con elastico ---------- */
-  if (fine) {
-    const cur = document.createElement('div');
-    cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true');
-    cur.innerHTML = '<svg class="line"><path fill="none" stroke="#c8140f" stroke-linecap="round"/></svg><div class="pad"><div class="bx"><span>paddy<sup>s</sup></span></div><div class="lab">Apri</div></div><div class="tip"></div>';
-    document.body.appendChild(cur);
-    html.classList.add('has-cursor');
-    const path = cur.querySelector('path'), pad = cur.querySelector('.pad'), tip = cur.querySelector('.tip'), lab = cur.querySelector('.lab');
-    const m = { x: innerWidth / 2, y: innerHeight / 2 }, p = { x: m.x, y: m.y, vx: 0, vy: 0 };
-    let shown = false;
-    addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY; if (!shown) { p.x = m.x + 40; p.y = m.y + 40; shown = true; } }, { passive: true });
-    document.addEventListener('mouseleave', () => cur.style.opacity = 0);
-    document.addEventListener('mouseenter', () => cur.style.opacity = 1);
-    const OFF = { x: 34, y: 30 };
-    gsap.ticker.add(() => {
-      // molla: il PADDY è "legato" al puntatore da un elastico
-      const tx = m.x + OFF.x, ty = m.y + OFF.y;
-      p.vx += (tx - p.x) * .09; p.vy += (ty - p.y) * .09;
-      p.vx *= .78; p.vy *= .78;
-      p.x += p.vx; p.y += p.vy;
-      const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy);
-      const sag = Math.min(40, Math.hypot(p.vx, p.vy) * 1.4);
-      const mx = (m.x + p.x) / 2 - p.vx * .6, my = (m.y + p.y) / 2 + sag * .3 - p.vy * .6;
-      path.setAttribute('d', `M${m.x} ${m.y} Q${mx} ${my} ${p.x} ${p.y}`);
-      path.setAttribute('stroke-width', Math.max(1.5, 5 - d / 40).toFixed(2));
-      tip.style.transform = `translate(${m.x}px,${m.y}px)`;
-      const rot = Math.max(-25, Math.min(25, p.vx * 1.5));
-      pad.style.transform = `translate(${p.x}px,${p.y}px) rotate(${rot}deg) scale(${1 + Math.min(.25, d / 600)},${1 - Math.min(.15, d / 900)})`;
-    });
-    const over = e => {
-      const a = e.target.closest('a,button,[data-cursor]');
-      cur.classList.toggle('hover', !!a);
-      if (a) lab.textContent = a.dataset.cursor || (a.target === '_blank' ? 'Vai' : 'Apri');
-    };
-    document.addEventListener('pointerover', over);
-  }
-
   /* ---------- transizioni di pagina: tre elastici tirati dal punto del clic ---------- */
   const tr = document.querySelector('.tr');
   const svg = tr.querySelector('svg'), fill = tr.querySelector('.fill');
@@ -256,7 +219,12 @@
     items.forEach((li, i) => {
       li.addEventListener('mouseenter', () => { imgs.forEach((im, k) => im.classList.toggle('on', k === i)); gsap.to(box, { opacity: 1, scale: 1, rotate: (i % 2 ? 4 : -4), duration: .7, ease: 'elastic.out(1,.5)' }); });
     });
-    list.addEventListener('mouseleave', () => gsap.to(box, { opacity: 0, scale: .6, duration: .35, ease: 'power2.in' }));
+    const hide = () => gsap.to(box, { opacity: 0, scale: .6, duration: .35, ease: 'power2.in', overwrite: 'auto' });
+    let px = -1, py = -1;
+    addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; }, { passive: true });
+    list.addEventListener('mouseleave', hide);
+    // lo scroll non genera mouseleave: controlla cosa c'è sotto il puntatore
+    addEventListener('scroll', () => { const el = document.elementFromPoint(px, py); if (!el || !list.contains(el)) hide(); }, { passive: true });
   });
 
   // galleria orizzontale
@@ -268,6 +236,6 @@
   // carte impilate: quella sotto si rimpicciolisce quando arriva la successiva
   if (innerWidth >= 900) document.querySelectorAll('.stack .scard').forEach((c, i, all) => {
     const next = all[i + 1]; if (!next) return;
-    gsap.to(c, { scale: .9, filter: 'brightness(.55)', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 10%', scrub: true } });
+    gsap.to(c, { scale: .94, ease: 'none', scrollTrigger: { trigger: next, start: 'top 60%', end: 'top 10%', scrub: true } });
   });
 })();

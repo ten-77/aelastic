@@ -1,15 +1,15 @@
-import { mountPaddy } from './paddy3d.js?v=1797590040';
+import { mountPaddy } from './paddy3d.js?v=1797590759';
 
 const { reduce } = window.AE;
 const mob = innerWidth < 760;
 let P = null;
-try { P = mountPaddy(document.querySelector('.stage canvas'), { spin: .22, glb: new URL('../../img/paddy.glb', import.meta.url).href }); } catch (e) { document.querySelector('.stage')?.remove(); }
+try { P = mountPaddy(document.querySelector('.stage canvas'), { spin: .22, industrial: true, shadow: false }); } catch (e) { document.querySelector('.stage')?.remove(); }
 
 /* ---------- hero: parole che si allungano ---------- */
 const words = [...document.querySelectorAll('.hero .big span')];
 const setW = (el, v) => el.style.fontStretch = v + '%';
 words.forEach(w => setW(w, reduce ? 100 : 62));
-if (P) Object.assign(P.state, { scale: reduce ? (mob ? .62 : .78) : .2, y: mob ? -.35 : 0 });
+if (P) Object.assign(P.state, { scale: reduce ? (mob ? .5 : .78) : .2, y: mob ? -.6 : 0 });
 
 function intro() {
   if (reduce) return;
@@ -17,7 +17,7 @@ function intro() {
     const p = { v: 62 };
     gsap.to(p, { v: mob ? 88 : 112, duration: 2, delay: .1 + i * .12, ease: 'elastic.out(1,.3)', onUpdate: () => setW(w, p.v) });
   });
-  if (P) gsap.to(P.state, { scale: mob ? .62 : .78, duration: 2.2, ease: 'elastic.out(1,.45)' });
+  if (P) gsap.to(P.state, { scale: mob ? .5 : .78, duration: 2.2, ease: 'elastic.out(1,.45)' });
   gsap.from('.hero .foot > *', { y: 40, opacity: 0, duration: 1.2, stagger: .1, delay: .5, ease: 'power3.out' });
 }
 document.addEventListener('ae:ready', intro, { once: true });
@@ -76,23 +76,24 @@ if (track && !mob) {
 /* ---------- reformer: il carrello scorre, le molle si allungano ---------- */
 const rf = document.querySelector('svg.rf');
 if (rf) {
-  const car = rf.querySelector('.car'), springs = [...rf.querySelectorAll('.spring')];
-  const X0 = 250; // aggancio molle sul telaio
-  const coil = (x1, y, n = 14, amp = 9) => {
-    let d = `M${X0} ${y}`; const step = (x1 - X0) / (n * 2);
-    for (let i = 1; i <= n * 2; i++) d += ` L${X0 + step * i} ${y + (i === n * 2 ? 0 : (i % 2 ? -amp : amp))}`;
-    return d;
+  const car = rf.querySelector('.car'), springs = [...rf.querySelectorAll('.sp')], rope = rf.querySelector('.rope');
+  const X0 = 222, Y = [268, 282, 296];
+  // molla elicoidale vista di lato: spire ellittiche che si allargano quando si allunga
+  const coil = (x1, y, n, r) => {
+    let d = `M${X0} ${y}`; const L = x1 - X0, hook = 10, step = (L - hook * 2) / n;
+    d += ` L${X0 + hook} ${y}`;
+    for (let i = 0; i < n; i++) { const a = X0 + hook + i * step; d += ` C${a + step * .2} ${y - r} ${a + step * .8} ${y - r} ${a + step} ${y} C${a + step * .8} ${y + r} ${a + step * .2} ${y + r} ${a} ${y}`; d += ` M${a + step} ${y}`; }
+    return d + ` L${x1} ${y}`;
   };
   const s = { x: 0 };
   const render = () => {
     car.setAttribute('transform', `translate(${s.x} 0)`);
-    springs.forEach((sp, i) => sp.setAttribute('d', coil(420 + s.x, 292 + i * 14, 12, 10 - s.x / 40)));
+    springs.forEach((sp, i) => { sp.setAttribute('d', coil(360 + s.x, Y[i], 16, 6)); sp.setAttribute('fill', 'none'); sp.setAttribute('stroke-width', '2.6'); });
+    rope.setAttribute('d', `M${748 + s.x} 254 L1076 156`);
   };
   render();
-  {
-    gsap.timeline({ scrollTrigger: { trigger: '.reformer', start: 'top top', end: 'bottom bottom', scrub: 1 } })
-      .to(s, { x: 240, ease: 'power1.inOut', duration: 1, onUpdate: render })
-      .to(s, { x: 30, ease: 'elastic.out(1,.35)', duration: 1, onUpdate: render })
-      .to(s, { x: 170, ease: 'power1.inOut', duration: .7, onUpdate: render });
-  }
+  gsap.timeline({ scrollTrigger: { trigger: '.reformer', start: 'top top', end: 'bottom bottom', scrub: 1 } })
+    .to(s, { x: 220, ease: 'power1.inOut', duration: 1, onUpdate: render })
+    .to(s, { x: 20, ease: 'elastic.out(1,.35)', duration: 1, onUpdate: render })
+    .to(s, { x: 150, ease: 'power1.inOut', duration: .7, onUpdate: render });
 }

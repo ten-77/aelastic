@@ -232,6 +232,70 @@ export function mountPaddy(canvas, opts = {}) {
     }).catch(() => {});
   }
 
+  // modello "industrial": PADDY ricostruito pulito (forma e misure prese dalla scansione)
+  if (opts.industrial) {
+    const W = 2.5, H = 1.62, D = .62, R = .2, BULGE = .13;
+    const hw = W / 2, hh = H / 2;
+    const fz = (x, y) => Math.max(0, 1 - Math.pow(Math.abs(x) / hw, 4)) * Math.max(0, 1 - Math.pow(Math.abs(y) / hh, 4));
+    const ind = new THREE.Group();
+    // corpo imbottito
+    const g = new RoundedBoxGeometry(W, H, D, 18, R);
+    const pa = g.attributes.position;
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
+      const k = Math.max(0, (Math.abs(z) - (D / 2 - R)) / R); // 0 sui fianchi, 1 sulle facce
+      pa.setZ(i, z + Math.sign(z) * BULGE * fz(x, y) * k);
+    }
+    g.computeVertexNormals();
+    const weave = nylonTexture(); weave.repeat.set(18, 12);
+    const fabric = new THREE.MeshPhysicalMaterial({ color: 0x121214, roughness: .58, metalness: 0, bumpMap: weave, bumpScale: .18, sheen: .7, sheenColor: new THREE.Color(0x3a3a42), sheenRoughness: .35, clearcoat: .08, clearcoatRoughness: .6 });
+    const body = new THREE.Mesh(g, fabric); body.castShadow = true; ind.add(body);
+    // bordino rosso lungo la cucitura laterale
+    const rr = (w, h, r, n = 24) => { const s = new THREE.Shape(); s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.absarc(w / 2 - r, -h / 2 + r, r, -Math.PI / 2, 0); s.lineTo(w / 2, h / 2 - r); s.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2); s.lineTo(-w / 2 + r, h / 2); s.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI); s.lineTo(-w / 2, -h / 2 + r); s.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5); return s.getSpacedPoints(n * 8).map(p => new THREE.Vector3(p.x, p.y, 0)); };
+    const pip = new THREE.CatmullRomCurve3(rr(W + .012, H + .012, R + .006), true);
+    const piping = new THREE.Mesh(new THREE.TubeGeometry(pip, 400, .028, 10, true), new THREE.MeshPhysicalMaterial({ color: 0xc8140f, roughness: .45, sheen: .6, sheenColor: new THREE.Color(0xff6050) }));
+    ind.add(piping);
+    // impunture tratteggiate sulle due facce
+    const stitchPts = rr(W - .54, H - .54, .1).filter((_, i) => i % 2 === 0);
+    const st = new THREE.InstancedMesh(new THREE.BoxGeometry(.034, .009, .006), new THREE.MeshStandardMaterial({ color: 0x4a4a50, roughness: .7 }), stitchPts.length * 2);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1);
+    let n = 0;
+    for (const side of [1, -1]) stitchPts.forEach((p, i) => {
+      const nx = stitchPts[(i + 1) % stitchPts.length];
+      const a = Math.atan2(nx.y - p.y, nx.x - p.x);
+      q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), a);
+      m4.compose(new THREE.Vector3(p.x, p.y, side * (D / 2 + BULGE * fz(p.x, p.y) + .004)), q, sc);
+      st.setMatrixAt(n++, m4);
+    });
+    ind.add(st);
+    // logo ricamato davanti, "paddys" dietro (piani curvati come l'imbottitura)
+    const decal = (tex, w, h, side) => {
+      const pg = new THREE.PlaneGeometry(w, h, 30, 10), pp = pg.attributes.position;
+      for (let i = 0; i < pp.count; i++) pp.setZ(i, D / 2 + BULGE * fz(pp.getX(i), pp.getY(i)) + .006);
+      if (side < 0) { pg.rotateY(Math.PI); }
+      return new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -2 }));
+    };
+    const lt = new THREE.TextureLoader().load(new URL('../../img/logo-white.png', import.meta.url).href, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; });
+    ind.add(decal(lt, 1.55, 1.55 * 168 / 520, 1));
+    const back = decal(logoTexture(), 1.2, .6, -1); ind.add(back);
+    // cerniera sul lato superiore
+    const metal = new THREE.MeshStandardMaterial({ color: 0x2b2c30, metalness: .85, roughness: .32 });
+    const tape = new THREE.Mesh(new RoundedBoxGeometry(W - .5, .03, .1, 2, .012), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: .8 }));
+    tape.position.y = hh + .006; ind.add(tape);
+    const teethN = 120, teeth = new THREE.InstancedMesh(new THREE.BoxGeometry(.012, .018, .05), metal, teethN);
+    for (let i = 0; i < teethN; i++) { m4.compose(new THREE.Vector3(-(W - .56) / 2 + i * (W - .56) / (teethN - 1), hh + .026, (i % 2 ? .012 : -.012)), new THREE.Quaternion(), sc); teeth.setMatrixAt(i, m4); }
+    ind.add(teeth);
+    const slider = new THREE.Mesh(new RoundedBoxGeometry(.13, .05, .11, 3, .018), metal); slider.position.set(hw - .38, hh + .035, 0); ind.add(slider);
+    const pull = new THREE.Mesh(new RoundedBoxGeometry(.05, .2, .02, 3, .01), metal); pull.position.set(hw - .38, hh - .04, .07); pull.rotation.x = .25; ind.add(pull);
+    const tag = new THREE.Mesh(new RoundedBoxGeometry(.06, .14, .012, 2, .005), new THREE.MeshStandardMaterial({ color: 0xc8140f, roughness: .6 })); tag.position.set(hw - .38, hh - .2, .085); tag.rotation.x = .25; ind.add(tag);
+    ind.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    ind.scale.setScalar(opts.indScale ?? 1);
+    model.visible = false; root.add(ind);
+    rim.intensity = .6; rim.color.set(0xffe4de); key.intensity = 2.6;
+    shadow.visible = innerWidth >= 760 && opts.shadow !== false;
+    var hasInd = true;
+  }
+
   /* stato pubblico (animabile con GSAP) */
   const state = {
     x: 0, y: 0, z: 0, scale: 1,
@@ -304,7 +368,7 @@ export function mountPaddy(canvas, opts = {}) {
       state.ry + spinAcc + dragRot + mouse.x * .6 * state.mouse,
       state.rz
     );
-    shadow.material.opacity = (state.scan ? .1 : .18) * state.shadow;
+    shadow.material.opacity = (state.scan || hasInd ? .12 : .18) * state.shadow;
     renderer.render(scene, camera);
   }
   frame();

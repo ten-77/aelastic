@@ -540,3 +540,17 @@ body{font-size:18px}
   .ft .cols{grid-template-columns:1fr}
   .ft .cols>div:first-child,.ft .cols>div:nth-child(3){grid-column:auto}
 }
+
+/* ===== v4.2 ===== */
+/* hero: le parole giganti restano sopra, il testo sotto non si sovrappone */
+.hero{display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.hero .big{position:relative;inset:auto;flex:1;z-index:0;justify-content:center}
+.hero .foot{z-index:4}
+.hero .foot p{background:var(--chalk);padding:6px 0;border-radius:6px}
+/* blocco online: il titolo non spinge il testo fuori schermo */
+.online .wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.online h2{font-size:clamp(40px,5.6vw,92px);font-stretch:85%!important;overflow-wrap:anywhere}
+.online p,.online a.tel{max-width:100%}
+.hoverimg{z-index:6}
+.hero .big{font-size:clamp(54px,min(16.5vw,23svh),300px)}
+@media (max-width:900px){.hero .big{font-size:clamp(48px,min(17vw,11svh),140px);padding-top:0}}
