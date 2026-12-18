@@ -51,8 +51,8 @@ def page(path, title, desc, body, active, module=None, og='img/hero.webp'):
 <meta property="og:image" content="{SITE}/{og}">
 <meta property="og:locale" content="it_IT">
 <meta name="theme-color" content="#ece9e4">
-<link rel="icon" href="{R}img/favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="{R}img/apple-touch-icon.png">
+<link rel="icon" href="{R}img/favicon.png?v={V}" type="image/png">
+<link rel="apple-touch-icon" href="{R}img/apple-touch-icon.png?v={V}">
 <script>(function(){{try{{var s=sessionStorage,r=matchMedia('(prefers-reduced-motion: reduce)').matches;if(r||(s.getItem('ae-visited')&&!s.getItem('ae-nav')))document.documentElement.classList.add('no-tr');}}catch(e){{document.documentElement.classList.add('no-tr')}}setTimeout(function(){{var t=document.querySelector('.tr');if(t&&!window.AE)t.style.display='none'}},5000)}})();</script>
 <style>html.no-tr .tr{{display:none}}</style>
 <noscript><style>.tr{{display:none}}</style></noscript>
